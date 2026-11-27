@@ -53,8 +53,8 @@ public interface IVisitorContext
     TypeInfo GetTypeInfo(ExpressionSyntax expressionSyntax);
 
     void WriteCilInstructionAfter(IlContext ilVar, OpCode opCode, LinkedListNode<string> after);
-    void Generate(CecilifierInterpolatedStringHandler expression);
-    void Generate(string expression);
+    void Generate(ref CecilifierInterpolatedStringHandler expression, bool indent = true);
+    void Generate(string expression, bool indent = true);
     void Generate(IEnumerable<string> expressions);
     void WriteComment(string comment);
     void WriteNewLine();
