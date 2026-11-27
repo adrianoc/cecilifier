@@ -10,7 +10,8 @@ namespace Cecilifier.Core.Extensions
 {
     public static class StringExtensions
     {
-        public static string Indented(CecilifierInterpolatedStringHandler value) => value.Result;
+        public static string Indented(this string value) => IndentedCore($"{value}");
+        private static string IndentedCore(ref CecilifierInterpolatedStringHandler value) => value.Result;
         
         public static string ToValidIdentifier(this string value) => Regex.Replace(value, "[^a-zA-Z0-9_]", "");
         

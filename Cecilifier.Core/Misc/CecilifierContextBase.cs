@@ -36,9 +36,7 @@ namespace Cecilifier.Core.Misc
             
             Services.Add(new GenericInstanceMethodCacheService<int, string>());
         }
-        
-        public string IndentationContents => indentation;
-        
+
         public int Indentation => indentation.Length;
         
         public IILGeneratorApiDriver ApiDriver { get; protected init; }
@@ -109,17 +107,17 @@ namespace Cecilifier.Core.Misc
             return SemanticModel.GetTypeInfo(expressionSyntax);
         }
 
-        public void Generate(CecilifierInterpolatedStringHandler expression)
+        public void Generate(ref CecilifierInterpolatedStringHandler expression, bool indent = true)
         {
-            Generate(expression.Result);
+            Generate(expression.Result, indent);
         }
 
-        public void Generate(string expression)
+        public void Generate(string expression, bool indent = true)
         {
             var lineCount = expression.CountNewLines();
             CecilifiedLineNumber += lineCount;
             
-            output.AddLast($"{indentation}{expression}");
+            output.AddLast($"{ (indent ? indentation : string.Empty) }{expression}");
         }
         
         public void Generate(IEnumerable<string> expressions)
