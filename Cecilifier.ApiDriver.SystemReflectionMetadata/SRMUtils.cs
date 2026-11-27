@@ -28,26 +28,26 @@ internal struct SRMUtils
             {
                 ctx.WriteNewLine();
                 var resolvedType = ctx.TypeResolver.Resolve(constraint, ResolveTargetKind.GenericTypeParameterConstraint);
-                ctx.Generate(StringExtensions.Indented($"metadata.AddGenericParameterConstraint({typeParameterVarName}, {resolvedType});"));
+                ctx.Generate($"metadata.AddGenericParameterConstraint({typeParameterVarName}, {resolvedType});".Indented());
             }
 
             ctx.WriteNewLine();
 
             if (typeParameterSymbol.HasUnmanagedTypeConstraint)
             {
-                ctx.Generate(StringExtensions.Indented($$"""
-                                                                              {
-                                                                                  var typeSpecificationSig = new BlobEncoder(new BlobBuilder()).TypeSpecificationSignature();
-                                                                                  typeSpecificationSig.CustomModifiers().AddModifier({{ctx.TypeResolver.Resolve(ctx.RoslynTypeSystem.ForType<UnmanagedType>(), ResolveTargetKind.TypeReference)}}, isOptional: false);
-                                                                                  typeSpecificationSig.Type({{ctx.TypeResolver.Bcl.System.ValueType}}, isValueType: true);
-                                                                                  metadata.AddGenericParameterConstraint({{typeParameterVarName}}, metadata.AddTypeSpecification(metadata.GetOrAddBlob(typeSpecificationSig.Builder)));
-                                                                              }
-                                                                              """));
+                ctx.Generate($$"""
+                               {
+                                   var typeSpecificationSig = new BlobEncoder(new BlobBuilder()).TypeSpecificationSignature();
+                                   typeSpecificationSig.CustomModifiers().AddModifier({{ctx.TypeResolver.Resolve(ctx.RoslynTypeSystem.ForType<UnmanagedType>(), ResolveTargetKind.TypeReference)}}, isOptional: false);
+                                   typeSpecificationSig.Type({{ctx.TypeResolver.Bcl.System.ValueType}}, isValueType: true);
+                                   metadata.AddGenericParameterConstraint({{typeParameterVarName}}, metadata.AddTypeSpecification(metadata.GetOrAddBlob(typeSpecificationSig.Builder)));
+                               }
+                               """.Indented());
                 ctx.WriteNewLine();
             } 
             else if (typeParameterSymbol.HasValueTypeConstraint)
             {
-                ctx.Generate(StringExtensions.Indented($"metadata.AddGenericParameterConstraint({typeParameterVarName}, {ctx.TypeResolver.Bcl.System.ValueType});"));
+                ctx.Generate($"metadata.AddGenericParameterConstraint({typeParameterVarName}, {ctx.TypeResolver.Bcl.System.ValueType});".Indented());
                 ctx.WriteNewLine();
             }
         }

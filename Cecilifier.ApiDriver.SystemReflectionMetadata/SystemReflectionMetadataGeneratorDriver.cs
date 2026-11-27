@@ -160,7 +160,7 @@ public class SystemReflectionMetadataGeneratorDriver : ILGeneratorApiDriverBase,
                     _ => $"{il.VariableName}.CodeBuilder.Write{operand.GetType().Name}({operand});"
                 }            
             }}
-            """";
+            """".Indented();
 
         static string WriteMethodFor(OpCode opCode) => opCode.Size == 1 ? "WriteByte" : "WriteInt16";
     }
@@ -168,7 +168,8 @@ public class SystemReflectionMetadataGeneratorDriver : ILGeneratorApiDriverBase,
     public void WriteCilInstruction<T>(IVisitorContext context, IlContext il, OpCode opCode, T? operand, string? comment = null)
     {
         Debug.Assert(opCode.FlowControl != FlowControl.Branch);
-        context.Generate($"{EmitCilInstruction(context, il, opCode, operand, comment)}"); // Use interpolated string to force usage of CecilifierInterpolatedStringHandler
+
+        context.Generate(EmitCilInstruction(context, il, opCode, operand, comment));
         context.WriteNewLine();
     }
     

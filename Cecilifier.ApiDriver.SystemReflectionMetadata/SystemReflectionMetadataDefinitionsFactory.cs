@@ -42,10 +42,10 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         var fixedTypeName = definitionContext.Name.GenericTypeNameFor(typeParameters);
         var typeVar = definitionContext.DefinitionVariable;
         var resolutionScope = definitionContext.ParentDefinitionVariable ?? "mainModuleHandle";
-        yield return Format($"""
+        yield return $"""
                       // Add a type reference for the new type. Types/Member references to the new type uses this.
                       var {typeVar} = metadata.AddTypeReference({resolutionScope}, metadata.GetOrAddString("{typeNamespace}"), metadata.GetOrAddString("{fixedTypeName}"));
-                      """);
+                      """.Indented();
         
         if (typeParameters.Count > 0)
         {
@@ -68,15 +68,15 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             }
             
             typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ElementKind.Class);
-            ctx.Generate(Format($"""
-                                 var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
+            ctx.Generate($"""
+                                    var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
                                                                   {attrs},
                                                                   metadata.GetOrAddString("{typeNamespace}"),
                                                                   metadata.GetOrAddString("{fixedTypeName}"),
                                                                   { (baseType == null ? "default" : context.TypeResolver.Resolve(baseType!, ResolveTargetKind.TypeReference)) },
                                                                   fieldList: {firstFieldHandle ?? ApiDriverConstants.FieldDefinitionTableNextAvailableEntry},
                                                                   methodList: {typeRecord.FirstMethodHandle ?? ApiDriverConstants.MethodDefinitionTableNextAvailableEntry});
-                                 """));
+                                    """.Indented());
             ctx.WriteNewLine();
             
             // Add attributes to the type definition
@@ -146,10 +146,10 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         var fixedTypeName = typeParameters.Count > 0 ? $"{definitionContext.Name}`{typeParameters.Count}": definitionContext.Name;
         var typeVar = definitionContext.DefinitionVariable;
         var resolutionScope = definitionContext.ParentDefinitionVariable ?? "mainModuleHandle";
-        yield return Format($"""
+        yield return $"""
                       // Add a type reference for the new type. Types/Member references to the new type uses this.
                       var {typeVar} = metadata.AddTypeReference({resolutionScope}, metadata.GetOrAddString("{typeNamespace}"), metadata.GetOrAddString("{fixedTypeName}"));
-                      """);
+                      """.Indented();
         
         DefineGenericTypeParametersVariables(context, definitionContext.Identifier, typeParameters);
         
@@ -168,15 +168,15 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             }
             
             typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ElementKind.Class);
-            ctx.Generate(Format($"""
-                                 var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
-                                                                  {attrs},
-                                                                  metadata.GetOrAddString("{typeNamespace}"),
-                                                                  metadata.GetOrAddString("{fixedTypeName}"),
-                                                                  { (baseType == null ? "default" : baseType.Value.Expression)},
-                                                                  fieldList: {firstFieldHandle ?? ApiDriverConstants.FieldDefinitionTableNextAvailableEntry},
-                                                                  methodList: {typeRecord.FirstMethodHandle ?? ApiDriverConstants.MethodDefinitionTableNextAvailableEntry});
-                                 """));
+            ctx.Generate($"""
+                          var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
+                                                                                    {attrs},
+                                                                                    metadata.GetOrAddString("{typeNamespace}"),
+                                                                                    metadata.GetOrAddString("{fixedTypeName}"),
+                                                                                    { (baseType == null ? "default" : baseType.Value.Expression)},
+                                                                                    fieldList: {firstFieldHandle ?? ApiDriverConstants.FieldDefinitionTableNextAvailableEntry},
+                                                                                    methodList: {typeRecord.FirstMethodHandle ?? ApiDriverConstants.MethodDefinitionTableNextAvailableEntry}); 
+                          """.Indented());
             ctx.WriteNewLine();
             
             // Add attributes to the type definition
@@ -419,6 +419,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                      }} 
                      });
               """);
+        context.WriteNewLine();
         
         RegisterMethodParameters(context, definitionContext, parameters);
         
@@ -471,24 +472,24 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         Buffer16<string> exps = new();
         byte expCount = 0;
-        exps[expCount++] = Format($"var {fieldEncoderVar} = new BlobEncoder(new BlobBuilder()).Field();");
+        exps[expCount++] = $"var {fieldEncoderVar} = new BlobEncoder(new BlobBuilder()).Field();".Indented();
         if (isVolatile)
         {
             var details = fieldType.GetDetails<ResolvedTypeDetails>();
             var signatureTypeEncoderVar =  context.Naming.SyntheticVariable($"{definitionContext.Identifier}_TypeEncoder", ElementKind.Field);
-            exps[expCount++] = Format($"""
-                                       var {signatureTypeEncoderVar} = {fieldEncoderVar}.{details.TypeEncoderProvider};
-                                       {signatureTypeEncoderVar}.CustomModifiers().AddModifier({context.TypeResolver.Resolve(context.RoslynTypeSystem.ForType(typeof(IsVolatile).FullName), ResolveTargetKind.TypeReference)}, isOptional: false);
-                                       {signatureTypeEncoderVar}.{details.MethodBuilder};
-                                       """);
+            exps[expCount++] = $"""
+                                var {signatureTypeEncoderVar} = {fieldEncoderVar}.{details.TypeEncoderProvider};
+                                {signatureTypeEncoderVar}.CustomModifiers().AddModifier({context.TypeResolver.Resolve(context.RoslynTypeSystem.ForType(typeof(IsVolatile).FullName), ResolveTargetKind.TypeReference)}, isOptional: false);
+                                {signatureTypeEncoderVar}.{details.MethodBuilder};
+                                """.Indented();
         }
         else
         {
-            exps[expCount++] = Format($"{fieldEncoderVar}.{fieldType.Expression};");
+            exps[expCount++] = $"{fieldEncoderVar}.{fieldType.Expression};".Indented();
         }
         
         //Define a field reference and register it.
-        exps[expCount++] = Format($"""var {definitionContext.DefinitionVariable} = metadata.AddMemberReference({definitionContext.ParentDefinitionVariable}, metadata.GetOrAddString("{definitionContext.Name}"), metadata.GetOrAddBlob({fieldEncoderVar}.Builder));""");
+        exps[expCount++] = $"""var {definitionContext.DefinitionVariable} = metadata.AddMemberReference({definitionContext.ParentDefinitionVariable}, metadata.GetOrAddString("{definitionContext.Name}"), metadata.GetOrAddBlob({fieldEncoderVar}.Builder));""".Indented();
         exps[expCount++] = ""; // this will force a new line to be added.
         context.DefinitionVariables.RegisterNonMethod(declaringTypeName, definitionContext.Name, VariableMemberKind.Field, definitionContext.DefinitionVariable);
         
@@ -499,7 +500,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
 
             var fieldVariableName = context.Naming.SyntheticVariable($"{definitionContext.Identifier}", ElementKind.Field);
             var varPrefix = fieldRecord.Index == 0 || initializer || fieldRecord.Attributes.Count > 0 ? $"var {fieldVariableName} = " : "";
-            expsDef[expCountDef++] = Format($"""{varPrefix}metadata.AddFieldDefinition({fieldAttributes}, metadata.GetOrAddString("{definitionContext.Name}"), metadata.GetOrAddBlob({fieldEncoderVar}.Builder));""");
+            expsDef[expCountDef++] = $"""{varPrefix}metadata.AddFieldDefinition({fieldAttributes}, metadata.GetOrAddString("{definitionContext.Name}"), metadata.GetOrAddBlob({fieldEncoderVar}.Builder));""".Indented();
             if (initializer.ConstantValue != null)
             {
                 expsDef[expCountDef++] = $"metadata.AddConstant({fieldVariableName}, {initializer.ConstantValue});{Environment.NewLine}";
@@ -537,9 +538,9 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         Buffer16<string> exps = new();
         var count = -1;
 
-        var tempSignatureVarName = context.Naming.SyntheticVariable($"{fieldName.ToValidIdentifier()}Sig", ElementKind.MemberReference);
+        var tempSignatureVarName = context.Naming.SyntheticVariable($"{fieldName.ToValidIdentifier()}FieldSig", ElementKind.MemberReference);
         exps[++count] = $"var {tempSignatureVarName} = new BlobEncoder(new BlobBuilder()).Field();";
-        exps[++count] = $"{tempSignatureVarName}.{fieldType.Expression};";
+        exps[++count] = $"{tempSignatureVarName}.{fieldType.Expression};".Indented();
         exps[++count] = $"""var {fieldReferenceVariable} = metadata.AddMemberReference({declaringType.Expression}, metadata.GetOrAddString("{fieldName}"), metadata.GetOrAddBlob({tempSignatureVarName}.Builder));""";
         Span<string> span = exps;
         
@@ -610,32 +611,32 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         definitionsManager.RegisterProperty(definitionContext.Member.Name, definitionContext.Member.DefinitionVariable, declaringTypeName, propertyParameters, propertyType, 
             static (context,  propertyName, propertyDefinitionVariable, declaringTypeName, parameters, propertyType) =>
-            { 
-            var getterTbf = new MethodDefinitionVariable(declaringTypeName, $"get_{propertyName}", parameters.Select(p => p.ElementType.Expression).ToArray(), []);
-            var setterTbf = new MethodDefinitionVariable(declaringTypeName, $"set_{propertyName}", [.. parameters.Select(p => p.ElementType.Expression), propertyType.Expression], []);
-            
-            var getterMethodVariable = context.DefinitionVariables.GetMethodVariable(getterTbf);
-            var setterMethodVariable = context.DefinitionVariables.GetMethodVariable(setterTbf);
+                            { 
+                                var getterTbf = new MethodDefinitionVariable(declaringTypeName, $"get_{propertyName}", parameters.Select(p => p.ElementType.Expression).ToArray(), []);
+                                var setterTbf = new MethodDefinitionVariable(declaringTypeName, $"set_{propertyName}", [.. parameters.Select(p => p.ElementType.Expression), propertyType.Expression], []);
+                                
+                                var getterMethodVariable = context.DefinitionVariables.GetMethodVariable(getterTbf);
+                                var setterMethodVariable = context.DefinitionVariables.GetMethodVariable(setterTbf);
 
-            foreach (var accessor in new[] {(getterMethodVariable, "Getter"), (setterMethodVariable, "Setter") })
-            {
-                if (!accessor.Item1.IsValid)
-                    continue;
-                
-                context.Generate($"""
-                                  // Associate method {accessor.Item1.MemberName} with property {propertyName}
-                                  metadata.AddMethodSemantics(
-                                                  {propertyDefinitionVariable},
-                                                  MethodSemanticsAttributes.{accessor.Item2},
-                                                  {accessor.Item1.VariableName});
-                                  """);
-                
-                context.DefinitionVariables.ExecuteDependentRegistrations(propertyDefinitionVariable);
-                context.WriteNewLine();
-            }
-        });
+                                foreach (var accessor in new[] {(getterMethodVariable, "Getter"), (setterMethodVariable, "Setter") })
+                                {
+                                    if (!accessor.Item1.IsValid)
+                                        continue;
+                                    
+                                    context.Generate($"""
+                                                      // Associate method {accessor.Item1.MemberName} with property {propertyName}
+                                                      metadata.AddMethodSemantics(
+                                                                      {propertyDefinitionVariable},
+                                                                      MethodSemanticsAttributes.{accessor.Item2},
+                                                                      {accessor.Item1.VariableName});
+                                                      """);
+                                    
+                                    context.DefinitionVariables.ExecuteDependentRegistrations(propertyDefinitionVariable);
+                                    context.WriteNewLine();
+                                }
+                            });
         
-        return [Format($$"""
+        return [$$"""
                 var {{propertySignatureTempVar}} = new BlobBuilder();
                 new BlobEncoder({{propertySignatureTempVar}}).PropertySignature(isInstanceProperty: {{((definitionContext.Options & MemberOptions.Static) == 0).ToKeyword()}}).Parameters({{propertyParameters.Count}},
                                                                     returnType => returnType.{{propertyType}},
@@ -645,7 +646,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                                                                     });
                 
                 var {{definitionContext.Member.DefinitionVariable}} = metadata.AddProperty(PropertyAttributes.None, metadata.GetOrAddString("{{definitionContext.Member.Name}}"), metadata.GetOrAddBlob({{propertySignatureTempVar}}));
-                """)];
+                """.Indented()];
     }
 
     public IEnumerable<string> Event(IVisitorContext context, BodiedMemberDefinitionContext eventSpec, string declaringTypeName, ResolvedType eventType, string addAccessorVariable, string removeAccessorVariable)
@@ -674,7 +675,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             }
         });
         
-        return [Format($$"""var {{eventSpec.Member.DefinitionVariable}} = metadata.AddEvent(EventAttributes.None, metadata.GetOrAddString("{{eventSpec.Member.Name}}"), {{eventType}});""")];
+        return [$$"""var {{eventSpec.Member.DefinitionVariable}} = metadata.AddEvent(EventAttributes.None, metadata.GetOrAddString("{{eventSpec.Member.Name}}"), {{eventType}});""".Indented()];
     }
 
     public IEnumerable<string> Attribute(IVisitorContext context, IMethodSymbol attributeCtor, string attributeVarBaseName, string attributeTargetVar, VariableMemberKind targetKind, params CustomAttributeArgument[] arguments)
@@ -688,10 +689,10 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             var attributeEncoder = new AttributeEncoder(context, attributeEncoderVariableName, attributeCtor.ContainingType.Name);
             var namedArguments = arguments.OfType<CustomAttributeNamedArgument>().ToList();
             var encodedArguments = attributeEncoder.Encode(arguments.Except(namedArguments).ToList(), namedArguments);
-            yield return Format($"""
-                             // encoded attribute arguments
-                             { encodedArguments }
-                             """);
+            yield return $"""
+                          // encoded attribute arguments
+                          { encodedArguments }
+                          """.Indented();
 
             attributeEncoderVariable = context.DefinitionVariables.RegisterNonMethod(attributeVarBaseName, syntheticMemberName, VariableMemberKind.None, attributeEncoderVariableName);
         }
@@ -721,12 +722,12 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
 
         static void AddAttributeTo(IVisitorContext ctx, string targetVariable, string resolvedAttributeCtor, string attributeEncoderVariable)
         {
-            var attr= Format($"""
-                              metadata.AddCustomAttribute(
-                                         parent: {targetVariable},
-                                         constructor: {resolvedAttributeCtor},
-                                         value: metadata.GetOrAddBlob({attributeEncoderVariable}.Builder));
-                              """);
+            var attr= $"""
+                       metadata.AddCustomAttribute(
+                                parent: {targetVariable},
+                                constructor: {resolvedAttributeCtor},
+                                value: metadata.GetOrAddBlob({attributeEncoderVariable}.Builder));
+                       """.Indented();
             ctx.Generate(attr);
             ctx.WriteNewLine();
         }
@@ -804,19 +805,14 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             return "MetadataTokens.ParameterHandle(metadata.GetRowCount(TableIndex.Param) + 1)";
 
         var firstParameterHandle = ctx.Naming.SyntheticVariable(parameterList[0], ElementKind.Parameter);
+        ctx.Generate($"""var {firstParameterHandle} = """);
         for(int i = 0; i < parameterList.Count; i++)
         {
-            if (i == 0)
-                ctx.Generate($"""var {firstParameterHandle} = metadata.AddParameter(ParameterAttributes.None, metadata.GetOrAddString("{parameterList[i]}"), {i+1});""");
-            else
-                ctx.Generate($"""metadata.AddParameter(ParameterAttributes.None, metadata.GetOrAddString("{parameterList[i]}"), {i+1});""");
+            ctx.Generate($"""metadata.AddParameter(ParameterAttributes.None, metadata.GetOrAddString("{parameterList[i]}"), {i+1});""", i != 0);
             ctx.WriteNewLine();
         }
-        ctx.WriteNewLine();
         return firstParameterHandle;
     }
-
-    static string Format(CecilifierInterpolatedStringHandler cecilFormattedString) => StringExtensions.Indented(cecilFormattedString);
 
     private static void DefineGenericTypeParametersVariables(IVisitorContext context, string parentName, IEnumerable<string> typeParamList)
     {

@@ -148,11 +148,11 @@ public class SystemReflectionMetadataTypeResolver(SystemReflectionMetadataContex
             var typeParameterBlobEncoderVar = _context.Naming.SyntheticVariable(type.Name, ElementKind.GenericParameter);
             var typeParameterTypeSpecificationVar = _context.Naming.SyntheticVariable(type.Name, ElementKind.GenericParameter);
             
-            _context.Generate(StringExtensions.Indented($"""
-                                                         var {typeParameterBlobEncoderVar} = new BlobEncoder(new BlobBuilder());
-                                                         {typeParameterBlobEncoderVar}.TypeSpecificationSignature().{GenericParameterExpressionFor((ITypeParameterSymbol) type)};
-                                                         TypeSpecificationHandle {typeParameterTypeSpecificationVar} = metadata.AddTypeSpecification(metadata.GetOrAddBlob({typeParameterBlobEncoderVar}.Builder));
-                                                         """));
+            _context.Generate($"""
+                               var {typeParameterBlobEncoderVar} = new BlobEncoder(new BlobBuilder());
+                               {typeParameterBlobEncoderVar}.TypeSpecificationSignature().{GenericParameterExpressionFor((ITypeParameterSymbol) type)};
+                               TypeSpecificationHandle {typeParameterTypeSpecificationVar} = metadata.AddTypeSpecification(metadata.GetOrAddBlob({typeParameterBlobEncoderVar}.Builder));
+                               """.Indented());
 
             _context.WriteNewLine();
             return new ResolvedType(typeParameterTypeSpecificationVar);
