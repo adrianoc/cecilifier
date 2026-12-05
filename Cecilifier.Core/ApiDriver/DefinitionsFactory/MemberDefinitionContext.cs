@@ -3,10 +3,10 @@ using System.Diagnostics;
 
 namespace Cecilifier.Core.ApiDriver;
 
-[DebuggerDisplay("MemberDefinitionContext(Name:{Name}, Variable:{DefinitionVariable}, ParentVariable: {ParentDefinitionVariable})")]
-public readonly record struct MemberDefinitionContext(string Name, string? NameAsValidIdentifier, string DefinitionVariable, string? ParentDefinitionVariable)
+[DebuggerDisplay("MemberDefinitionContext(Name:{Name} ({Kind}), Variable:{DefinitionVariable}, ParentVariable: {ParentDefinitionVariable})")]
+public readonly record struct MemberDefinitionContext(MemberKind Kind, string Name, string? NameAsValidIdentifier, string DefinitionVariable, string? ParentDefinitionVariable)
 {
-    public MemberDefinitionContext(string name, string definitionVariable, string? parentDefinitionVariable) : this(name, null, definitionVariable, parentDefinitionVariable)
+    public MemberDefinitionContext(MemberKind kind, string name, string definitionVariable, string? parentDefinitionVariable) : this(kind, name, null, definitionVariable, parentDefinitionVariable)
     {
     }
     

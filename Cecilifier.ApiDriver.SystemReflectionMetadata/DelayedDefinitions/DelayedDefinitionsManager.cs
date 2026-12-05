@@ -67,13 +67,14 @@ public class DelayedDefinitionsManager
     private int _methodCount = 0;
     private int _typeCount = 1; // Every assembly has a type named <module>, so we start with 1
 
-    internal void RegisterTypeDefinition(string typeVarName, DelayedTypeDefinitionAction action)
+    internal void RegisterTypeDefinition(string typeVarName, MemberKind kind, DelayedTypeDefinitionAction action)
     {
         _postponedTypeDefinitions.Add(typeVarName, new TypeDefinitionRecord(typeVarName)
         {
             DefinitionFunction = action,
             FirstMethodHandle = null,
-            Index = _typeCount++
+            Index = _typeCount++,
+            Kind = kind
         });
         
         _typeDefinitionOrder.Add(typeVarName);

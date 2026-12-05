@@ -140,7 +140,7 @@ internal class PropertyGenerator
         _backingFieldVar = Context.Naming.SyntheticVariable(property.Name, ElementKind.Field);
 
         var name = Utils.BackingFieldNameForAutoProperty(property.Name);
-        var memberDefinitionContext = new MemberDefinitionContext(name, $"{property.Name}BackingField", _backingFieldVar, property.DeclaringTypeVariable);
+        var memberDefinitionContext = new MemberDefinitionContext(MemberKind.Field, name, $"{property.Name}BackingField", _backingFieldVar, property.DeclaringTypeVariable);
         var backingFieldExps = Context.ApiDefinitionsFactory.Field(Context, memberDefinitionContext, property.DeclaringTypeNameForRegistration, property.Type(ResolveTargetKind.Field), property.BackingFieldModifiers, false, false, null);
         
         Context.Generate(backingFieldExps);

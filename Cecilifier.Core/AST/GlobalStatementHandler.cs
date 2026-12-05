@@ -24,7 +24,7 @@ namespace Cecilifier.Core.AST
             typeVar = context.Naming.Type("topLevelStatements", ElementKind.Class);
             var typeExps = context.ApiDefinitionsFactory.Type(
                                                         context,
-                                                        new MemberDefinitionContext("Program", typeVar, null /*Top level type has no outer type.*/),
+                                                        new MemberDefinitionContext(MemberKind.Class, "Program", typeVar, null /*Top level type has no outer type.*/) { Kind = MemberKind.Class },
                                                         string.Empty, // global statements cannot be declared in namespaces
                                                         typeModifiers,
                                                         context.RoslynTypeSystem.SystemObject,

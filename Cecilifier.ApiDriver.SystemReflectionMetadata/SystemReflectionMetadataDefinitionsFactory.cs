@@ -55,7 +55,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         
         // We need to pass the handle of the 1st field/method defined in the module so we need to postpone the type generation after we have visited all types/members.
-        TypedContext(context).DelayedDefinitionsManager.RegisterTypeDefinition(typeVar, DefineDelayed);
+        TypedContext(context).DelayedDefinitionsManager.RegisterTypeDefinition(typeVar, definitionContext.Kind, DefineDelayed);
         void DefineDelayed(SystemReflectionMetadataContext ctx, ref TypeDefinitionRecord typeRecord)
         {
             string? firstFieldHandle = null;
@@ -67,7 +67,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 firstFieldHandle ??= fieldHandle;
             }
             
-            typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ElementKind.Class);
+            typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ToTypeElementKind(definitionContext.Kind));
             ctx.Generate($"""
                                     var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
                                                                   {attrs},
@@ -153,7 +153,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         DefineGenericTypeParametersVariables(context, definitionContext.Identifier, typeParameters);
         
         // We need to pass the handle of the 1st field/method defined in the module so we need to postpone the type generation after we have visited all types/members.
-        TypedContext(context).DelayedDefinitionsManager.RegisterTypeDefinition(typeVar, DefineDelayed);
+        TypedContext(context).DelayedDefinitionsManager.RegisterTypeDefinition(typeVar, definitionContext.Kind, DefineDelayed);
         
         //TODO: Refactor to eliminate code duplication from the other Type() method.
         void DefineDelayed(SystemReflectionMetadataContext ctx, ref TypeDefinitionRecord typeRecord)
@@ -167,7 +167,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 firstFieldHandle ??= fieldHandle;
             }
             
-            typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ElementKind.Class);
+            typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ToTypeElementKind(typeRecord.Kind));
             ctx.Generate($"""
                           var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
                                                                                     {attrs},
@@ -237,6 +237,17 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             ctx.WriteNewLine();
         }
     }
+
+    private ElementKind ToTypeElementKind(MemberKind memberKind) => memberKind switch
+    {
+        MemberKind.Struct => ElementKind.Struct,
+        MemberKind.Class => ElementKind.Class,
+        MemberKind.Enum => ElementKind.Enum,
+        MemberKind.Interface => ElementKind.Interface,
+        MemberKind.Delegate => ElementKind.Delegate,
+        
+        _ => throw new ArgumentOutOfRangeException(nameof(memberKind), memberKind, null)
+    };
 
     public void UpdateBaseTypeIfNeeded(IVisitorContext context, ITypeSymbol typeSymbol, string typeDefinitionVariable)
     {

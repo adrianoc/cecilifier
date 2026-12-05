@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Reflection.Emit;
 using System.Text;
+using Cecilifier.Core.ApiDriver;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -42,6 +43,17 @@ namespace Cecilifier.Core.Extensions
             TypeKind.TypeParameter => ElementKind.None,
 
             _ => throw new NotImplementedException($"TypeKind `{self}` is not supported.")
+        };
+        
+        public static MemberKind ToTypeMemberKind(this TypeKind self) => self switch
+        {
+            TypeKind.Class => MemberKind.Class,
+            TypeKind.Enum => MemberKind.Enum,
+            TypeKind.Struct => MemberKind.Struct,
+            TypeKind.Interface => MemberKind.Interface,
+            TypeKind.Delegate => MemberKind.Delegate,
+
+            _ => throw new ArgumentOutOfRangeException(nameof(self), self, null)
         };
 
         public static string SafeIdentifier(this IMethodSymbol method)

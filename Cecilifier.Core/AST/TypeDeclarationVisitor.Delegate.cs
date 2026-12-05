@@ -27,7 +27,7 @@ internal partial class TypeDeclarationVisitor
 
         EnsureContainingTypeForwarded(node, delegateSymbol);
         var outerTypeVariable = Context.DefinitionVariables.GetVariable(delegateSymbol.ContainingType?.ToDisplayString(), VariableMemberKind.Type, delegateSymbol.ContainingType?.ContainingSymbol.ToDisplayString());
-        var definitionContext = new MemberDefinitionContext(node.Identifier.Text, typeVar, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null);
+        var definitionContext = new MemberDefinitionContext(MemberKind.Delegate,node.Identifier.Text, typeVar, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null);
         var typeDef = Context.ApiDefinitionsFactory.Type(
                                                     Context,
                                                     definitionContext,

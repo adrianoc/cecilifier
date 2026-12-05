@@ -73,7 +73,7 @@ namespace Cecilifier.Core.AST
                 var constant = modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword)) && field.Initializer != null ? Context.SemanticModel.GetConstantValue(field.Initializer.Value) : null;
                 var exps = Context.ApiDefinitionsFactory.Field(
                                                             Context, 
-                                                            new MemberDefinitionContext(fieldSymbol.Name, fieldVar, declaringTypeVar.VariableName), 
+                                                            new MemberDefinitionContext(MemberKind.Field, fieldSymbol.Name, fieldVar, declaringTypeVar.VariableName), 
                                                             fieldSymbol, 
                                                             fieldType,
                                                             fieldAttributes, 
