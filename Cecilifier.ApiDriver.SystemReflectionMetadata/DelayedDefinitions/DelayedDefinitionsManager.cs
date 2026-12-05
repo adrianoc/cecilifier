@@ -11,8 +11,6 @@ namespace Cecilifier.ApiDriver.SystemReflectionMetadata.DelayedDefinitions;
 
 internal delegate void DelayedTypeDefinitionAction(SystemReflectionMetadataContext context, ref TypeDefinitionRecord definitionRecord);
 
-internal record struct TypeParameterDefinitionRecord(IList<TypeParameterSyntax> TypeParameterSyntaxes, IList<string> TypeParameterStrings, string MethodDefinitionVariable);
-
 /// <summary>
 /// System.Reflection.Metadata model requires members (methods, field) as well as parameters
 /// to be defined before the containing member (type, method, property) whereas Cecilifier
@@ -101,9 +99,9 @@ public class DelayedDefinitionsManager
             {
                 SRMUtils.AddTypeParameters(context, typeParameter.TypeParameterSyntaxes, typeParameter.MethodDefinitionVariable);
             }
-            else if(typeParameter.TypeParameterStrings.Count > 0)
+            else if(typeParameter.TypeParameterNames.Count > 0)
             {
-                SRMUtils.AddTypeParameters(context, typeParameter.TypeParameterStrings, typeParameter.MethodDefinitionVariable);
+                SRMUtils.AddTypeParameters(context, typeParameter.TypeParameterNames, typeParameter.MethodDefinitionVariable);
             }
         }
     }
