@@ -31,4 +31,6 @@ internal record struct TypeDefinitionRecord(string TypeReferenceVariable)
     public IList<Action<IVisitorContext, string>> Attributes { get; }  = new List<Action<IVisitorContext, string>>();
     
     public IList<MethodDefinitionRecord> Methods { get; } = new List<MethodDefinitionRecord>();
+    
+    public int Index { get; init; }
 }

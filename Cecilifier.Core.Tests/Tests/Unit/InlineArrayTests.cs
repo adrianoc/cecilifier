@@ -362,21 +362,4 @@ public class InlineArrayTests : CecilifierUnitTestBase
         var cecilified = result.GeneratedCode.ReadToEnd();
         Assert.That(cecilified, Does.Match(expecetdIL));
     }
-
-    [Test]
-    public void Slice_Range()
-    {
-        var result = RunCecilifier("""
-                                     class C
-                                     {
-                                         System.Span<int> M(ref Buffer b) => b[1..3];
-                                     }
-
-                                     [System.Runtime.CompilerServices.InlineArray(5)]
-                                     public struct Buffer { private int _element0; }
-                                     """);
-
-        var cecilified = result.GeneratedCode.ReadToEnd();
-        Assert.Ignore($"Just for testing. Output:\n{cecilified}");
-    }
 }

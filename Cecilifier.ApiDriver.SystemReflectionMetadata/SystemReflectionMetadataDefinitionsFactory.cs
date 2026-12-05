@@ -133,7 +133,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 context.WriteNewLine();
             }
 
-            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters, .. typeParameters], typeRecord.TypeDefinitionVariable);
+            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters, .. typeParameters], typeRecord.TypeDefinitionVariable, TypeParameterOwnerKind.Type, typeRecord.Index);
             ctx.WriteNewLine();
         }
     }
@@ -233,7 +233,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 context.WriteNewLine();
             }
 
-            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters ?? Array.Empty<string>(), .. typeParameters], typeRecord.TypeDefinitionVariable);
+            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters ?? Array.Empty<string>(), .. typeParameters], typeRecord.TypeDefinitionVariable, TypeParameterOwnerKind.Type, typeRecord.Index);
             ctx.WriteNewLine();
         }
     }
@@ -288,7 +288,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             ctx.WriteNewLine();
             
             ctx.DefinitionVariables.ExecuteDependentRegistrations(methodDefVar);
-            delayedDefinitionsManager.RegisterTypeParameters(typeParameters, methodDefVar);
+            delayedDefinitionsManager.RegisterTypeParameters(typeParameters, methodDefVar, TypeParameterOwnerKind.Method, methodRecord.Index);
             
             return methodDefVar;
         });
@@ -367,7 +367,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
 
             var methodBodyOffset = definitionContext.IlContext != null
                                                 ? $"methodBodyStream.AddMethodBody({definitionContext.IlContext.VariableName}, localVariablesSignature: {methodRecord.LocalSignatureHandleVariable})"
-                                                : "-1"; // ilcontext is null meaning the method don't have a body whence we need to set offset to -1
+                                                : "-1"; // ilcontext is null meaning the method don't have a body whence offset should be set to -1
             
             ctx.Generate($"""
                           var {methodDefVar}  = metadata.AddMethodDefinition(
@@ -390,7 +390,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                                         methodDefVar);
             
             ctx.DefinitionVariables.RegisterMethod(toBeRegistered);
-            ctx.DelayedDefinitionsManager.RegisterTypeParameters(typeParameters, methodDefVar);
+            ctx.DelayedDefinitionsManager.RegisterTypeParameters(typeParameters, methodDefVar, TypeParameterOwnerKind.Method, methodRecord.Index);
             ctx.DefinitionVariables.ExecuteDependentRegistrations(methodDefVar);
             
             return methodDefVar;
