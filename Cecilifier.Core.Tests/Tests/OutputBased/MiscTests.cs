@@ -20,4 +20,18 @@ public class MiscTests<TContext> : OutputBasedTestBase<TContext> where TContext 
                         System.Console.Write(i);
                      """, "321");
     }
+    
+    
+    [Test]
+    public void Span_Slice_Range()
+    {
+        AssertOutput("""
+                            System.Span<int> b = [1, 2, 3, 4, 5];
+                            b = b[1..3];
+                            System.Console.Write($"{ b[0] + b[1] }");
+
+                            [System.Runtime.CompilerServices.InlineArray(5)]
+                            public struct Buffer { private int _element0; }
+                            """, "5", "ReturnPtrToStack");
+    }
 }
