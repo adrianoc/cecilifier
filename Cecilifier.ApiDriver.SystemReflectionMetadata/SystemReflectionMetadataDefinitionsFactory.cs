@@ -133,8 +133,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 context.WriteNewLine();
             }
 
-            SRMUtils.AddTypeParameters(ctx, outerTypeParameters.Concat(typeParameters), typeRecord.TypeDefinitionVariable);
-            
+            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters, .. typeParameters], typeRecord.TypeDefinitionVariable);
             ctx.WriteNewLine();
         }
     }
@@ -155,6 +154,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         // We need to pass the handle of the 1st field/method defined in the module so we need to postpone the type generation after we have visited all types/members.
         TypedContext(context).DelayedDefinitionsManager.RegisterTypeDefinition(typeVar, DefineDelayed);
+        
         //TODO: Refactor to eliminate code duplication from the other Type() method.
         void DefineDelayed(SystemReflectionMetadataContext ctx, ref TypeDefinitionRecord typeRecord)
         {
@@ -233,8 +233,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 context.WriteNewLine();
             }
 
-            SRMUtils.AddTypeParameters(ctx, (outerTypeParameters ?? Array.Empty<string>()).Concat(typeParameters), typeRecord.TypeDefinitionVariable);
-            
+            ctx.DelayedDefinitionsManager.RegisterTypeParameters([.. outerTypeParameters ?? Array.Empty<string>(), .. typeParameters], typeRecord.TypeDefinitionVariable);
             ctx.WriteNewLine();
         }
     }
