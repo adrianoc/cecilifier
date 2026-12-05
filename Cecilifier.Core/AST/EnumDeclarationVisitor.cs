@@ -32,7 +32,7 @@ namespace Cecilifier.Core.AST
             var enumTypeVariable = Context.Naming.Type(node);
             var typeDef = Context.ApiDefinitionsFactory.Type(
                                                         Context,
-                                                        new MemberDefinitionContext(_enumSymbol.Name, enumTypeVariable, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null),
+                                                        new MemberDefinitionContext(MemberKind.Enum, _enumSymbol.Name, enumTypeVariable, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null) { Kind = MemberKind.Enum },
                                                         _enumSymbol.ContainingNamespace?.FullyQualifiedName() ?? string.Empty, 
                                                         TypeModifiersToCecil(_enumSymbol, node.Modifiers) + " | TypeAttributes.Sealed", 
                                                         Context.RoslynTypeSystem.SystemEnum, 
@@ -48,7 +48,7 @@ namespace Cecilifier.Core.AST
             {
                 //.class private auto ansi MyEnum
                 var fieldVar = Context.Naming.LocalVariable(node);
-                var definitionContext = new MemberDefinitionContext("value__", "value__", fieldVar, enumTypeVariable);
+                var definitionContext = new MemberDefinitionContext(MemberKind.Enum,"value__", "value__", fieldVar, enumTypeVariable);
                 var valueFieldExp = Context.ApiDefinitionsFactory.Field(Context, definitionContext, declaringTypeName, Context.TypeResolver.Resolve(Context.RoslynTypeSystem.SystemInt32, ResolveTargetKind.Field), "FieldAttributes.SpecialName | FieldAttributes.RTSpecialName | FieldAttributes.Public", false, false);
                 Context.Generate(valueFieldExp);
 
@@ -74,7 +74,7 @@ namespace Cecilifier.Core.AST
             // method return? etc) so we can't reuse 'enumVarDef' (which represents the resolved enum type encoded to be used in a type definition).  
             // Re-resolve the enum type  in a way that it will return a valid reference to be used as a field type.
             var enumType = Context.TypeResolver.Resolve(Context.SemanticModel.GetDeclaredSymbol(node.Parent).EnsureNotNull<ISymbol, INamedTypeSymbol>(), new TypeResolutionContext(ResolveTargetKind.Field, TypeResolutionOptions.IsValueType));
-            var exp = Context.ApiDefinitionsFactory.Field(Context, new MemberDefinitionContext(node.Identifier.ValueText, fieldVar, enumVarDef.VariableName), declaringTypeName, enumType, "FieldAttributes.Static | FieldAttributes.Literal | FieldAttributes.Public | FieldAttributes.HasDefault", false, false, enumMemberValue);
+            var exp = Context.ApiDefinitionsFactory.Field(Context, new MemberDefinitionContext(MemberKind.Field, node.Identifier.ValueText, fieldVar, enumVarDef.VariableName), declaringTypeName, enumType, "FieldAttributes.Static | FieldAttributes.Literal | FieldAttributes.Public | FieldAttributes.HasDefault", false, false, enumMemberValue);
             Context.Generate(exp);
 
             HandleAttributesInMemberDeclaration(node.Identifier.Text, node.AttributeLists, fieldVar, VariableMemberKind.Field);

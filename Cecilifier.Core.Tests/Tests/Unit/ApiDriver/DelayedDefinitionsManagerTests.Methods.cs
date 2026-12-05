@@ -1,5 +1,6 @@
 using System;
 using Cecilifier.ApiDriver.SystemReflectionMetadata;
+using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.Tests.Tests.Unit.Framework;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -18,7 +19,7 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         
         foreach (var typeVariable in typeVariables)
         {
-            context.DelayedDefinitionsManager.RegisterTypeDefinition(typeVariable, testContext.OnTypeRegistration);
+            context.DelayedDefinitionsManager.RegisterTypeDefinition(typeVariable, MemberKind.Class, testContext.OnTypeRegistration);
         }
 
         context.DelayedDefinitionsManager.ProcessDefinitions(context);
@@ -33,7 +34,7 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         var context = NewContext();
         
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T1V", "M1V", (ctx, tdr) => "T1M1");
         
         context.DelayedDefinitionsManager.ProcessDefinitions(context);
@@ -47,7 +48,7 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         
         var context = NewContext();
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T1V", "M1V", (ctx, tdr) => "T1M1");
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T1V", "M2V",(ctx, tdr) => "T1M2");
         
@@ -63,8 +64,8 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         var context = NewContext();
         
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V",  testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition(declaringTypeName, "M1V",(ctx, tdr) => "TheMethod");
         
         context.DelayedDefinitionsManager.ProcessDefinitions(context);
@@ -84,8 +85,8 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         var context = NewContext();
         
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V",  testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T1V", "M1V", (ctx, tdr) => "T1M");
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T2V", "M2V", (ctx, tdr) => "T2M");
         
@@ -101,9 +102,9 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         var context = NewContext();
         
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T3V",  testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T3V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T2V", "M1V", (ctx, tdr) => "T2M");
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T3V", "M2V", (ctx, tdr) => "T3M");
         
@@ -121,10 +122,10 @@ internal class DelayedDefinitionsManagerTests : CecilifierContextBasedTestBase<S
         var testContext = new DelayedDefinitionsManagerTestContext();
         var context = NewContext();
         
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T3V",  testContext.OnTypeRegistration);
-        context.DelayedDefinitionsManager.RegisterTypeDefinition("T4V",  testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T1V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T2V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T3V", MemberKind.Class, testContext.OnTypeRegistration);
+        context.DelayedDefinitionsManager.RegisterTypeDefinition("T4V", MemberKind.Class, testContext.OnTypeRegistration);
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T2V", "M1V", (ctx, tdr) => "T2M");
         context.DelayedDefinitionsManager.RegisterMethodDefinition("T4V", "M2V", (ctx, tdr) => "T4M");
         

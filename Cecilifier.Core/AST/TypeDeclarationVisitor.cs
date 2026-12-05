@@ -196,7 +196,7 @@ namespace Cecilifier.Core.AST
             PrepareBaseType(context, typeSymbol);
             var typeDefinitionExp = context.ApiDefinitionsFactory.Type(
                                                             context,
-                                                            new MemberDefinitionContext(typeSymbol.Name, typeDeclarationVar, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null),
+                                                            new MemberDefinitionContext(typeSymbol.TypeKind.ToTypeMemberKind(), typeSymbol.Name, typeDeclarationVar, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null),
                                                             typeSymbol.ContainingNamespace?.FullyQualifiedName() ?? string.Empty,
                                                             context.ApiDefinitionsFactory.MappedTypeModifiersFor((INamedTypeSymbol)typeSymbol, typeModifiers),
                                                             typeSymbol.BaseType,

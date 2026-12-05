@@ -29,7 +29,7 @@ internal class InlineArrayGenerator
             context.WriteComment(comment);
             
             typeVar = context.Naming.Type("inlineArray", ElementKind.Struct);
-            var memberDefinitionContext = new MemberDefinitionContext(inlineArrayTypeName, $"syntheticInlineArray{elementCount}", typeVar, null);
+            var memberDefinitionContext = new MemberDefinitionContext(MemberKind.Struct, inlineArrayTypeName, $"syntheticInlineArray{elementCount}", typeVar, null);
             var typeExps = context.ApiDefinitionsFactory.Type(
                                                         context,
                                                         memberDefinitionContext,
@@ -51,7 +51,7 @@ internal class InlineArrayGenerator
 
             var resolvedTypeParameter = context.TypeResolver.ResolveTypeParameter(typeParameterVar.VariableName, TypeParameterKind.Type, ResolveTargetKind.TypeReference);
             
-            var fieldExps = context.ApiDefinitionsFactory.Field(context, new MemberDefinitionContext("_element0", fieldVar, typeVar), declaringTypeName, resolvedTypeParameter, "FieldAttributes.Private", false, false);
+            var fieldExps = context.ApiDefinitionsFactory.Field(context, new MemberDefinitionContext(MemberKind.Field, "_element0", fieldVar, typeVar), declaringTypeName, resolvedTypeParameter, "FieldAttributes.Private", false, false);
             context.Generate(fieldExps);
 
             //[InlineArray(2)]

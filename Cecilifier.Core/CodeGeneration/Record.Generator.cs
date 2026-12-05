@@ -125,7 +125,7 @@ internal partial class RecordGenerator
             copyCtorIlContext = context.ApiDriver.NewIlContext(context, Constants.Cecil.InstanceConstructorName, context.Naming.Constructor(record, false));
             _copyCtorVar = context.ApiDefinitionsFactory.Constructor(
                                                             context, 
-                                                            new BodiedMemberDefinitionContext(new MemberDefinitionContext(".ctor", copyCtorIlContext.AssociatedMethodVariable, recordTypeDefinitionVariable) { ContainingTypeName = _recordSymbol.Name } , MemberOptions.None, copyCtorIlContext), 
+                                                            new BodiedMemberDefinitionContext(new MemberDefinitionContext(MemberKind.Constructor, ".ctor", copyCtorIlContext.AssociatedMethodVariable, recordTypeDefinitionVariable) { ContainingTypeName = _recordSymbol.Name } , MemberOptions.None, copyCtorIlContext), 
                                                             _recordSymbol.OriginalDefinition.ToDisplayString(), 
                                                             false, 
                                                             Constants.Cecil.CtorAttributes.AppendEnumFlag("MethodAttributes.Family | MethodAttributes.HideBySig"),

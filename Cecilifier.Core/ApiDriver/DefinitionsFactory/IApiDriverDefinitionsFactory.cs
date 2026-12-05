@@ -17,7 +17,7 @@ public interface IApiDriverDefinitionsFactory
 
     /// <summary>Generates the code for a type declaration.</summary>
     /// <remarks>
-    /// 1. At IL level, type parameters from *outer* types are considered to be part of a inner type whence these type parameters need to be added to the list of type parameters even
+    /// 1. At IL level, type parameters from *outer* types are considered to be part of an inner type whence these type parameters need to be added to the list of type parameters even
     ///    if the type being declared is not a generic type.
     /// 
     /// 2. Only type parameters owned by the type being declared are considered when computing the arity of the type (whence the number following the backtick reflects only the

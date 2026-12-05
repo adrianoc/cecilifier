@@ -115,7 +115,7 @@ public class PrimaryConstructorGenerator
         var ilContext = context.ApiDriver.NewIlContext(context, $"ctor_{typeDeclaration.Identifier.ValueText}", ctorVar);
         context.ApiDefinitionsFactory.Constructor(
                                             context,
-                                            new BodiedMemberDefinitionContext(new MemberDefinitionContext("ctor", ctorVar, recordTypeDefinitionVariable) { ContainingTypeName = typeSymbol.Name }, MemberOptions.None, ilContext),
+                                            new BodiedMemberDefinitionContext(new MemberDefinitionContext(MemberKind.Constructor, "ctor", ctorVar, recordTypeDefinitionVariable) { ContainingTypeName = typeSymbol.Name }, MemberOptions.None, ilContext),
                                             typeName,
                                             false,
                                             "MethodAttributes.Public",
