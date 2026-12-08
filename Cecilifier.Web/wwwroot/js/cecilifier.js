@@ -4,7 +4,10 @@ let settings;
 let csharpCode;
 let focusedEditor; // either csharpCode or cecilifiedCode
 let blockMappings = null;
-let csharpCodeEditorWidthMultiplier = 0.3;
+const DEFAULT_CSHARP_EDITOR_WIDTH_MULTIPLIER = 0.3;
+const MIN_CSHARP_EDITOR_WIDTH_MULTIPLIER = 0.1;
+const MAX_CSHARP_EDITOR_WIDTH_MULTIPLIER = 0.9;
+let csharpCodeEditorWidthMultiplier = DEFAULT_CSHARP_EDITOR_WIDTH_MULTIPLIER;
 let toastsToCleanUpBeforeCecilifying = []; // toast with diagnostics (reset before cecilifying) 
 let onCecilifySuccessCallbacks = [];
 
@@ -96,9 +99,7 @@ function initializeSite(
          
         setupCursorTracking();
 
-        window.onresize = function(ev) {
-            updateEditorsSize();
-        }        
+        window.addEventListener("resize", updateEditorsSize);
         updateEditorsSize();
 
         initializeFormattingSettings();
@@ -128,6 +129,8 @@ class Foo
     setTooltips(cecilifierVersion, frameWorkVersion, buildDate, buildGitRevision);
     initializeWebSocket();
     disableScroll();
+    initializeEditorSplitter();
+    updateEditorsSize();
 
     displayTour();
 }
@@ -156,14 +159,9 @@ function configureKeyboardShortcuts() {
         changeCecilifierSettings();
     });
 
-    csharpCode.addCommand(monaco.KeyMod.Alt + monaco.KeyCode.LeftArrow, function() {
-        csharpCodeEditorWidthMultiplier -= 0.01;
-        updateEditorsSize();
-    });
-
-    csharpCode.addCommand(monaco.KeyMod.Alt + monaco.KeyCode.RightArrow, function() {
-        csharpCodeEditorWidthMultiplier += 0.01;
-        updateEditorsSize();
+    [csharpCode, cecilifiedCode].forEach(editor => {
+        editor.addCommand(monaco.KeyMod.Alt + monaco.KeyCode.LeftArrow, () => resizeCSharpEditorBy(-0.01));
+        editor.addCommand(monaco.KeyMod.Alt + monaco.KeyCode.RightArrow, () => resizeCSharpEditorBy(0.01));
     });
 
     csharpCode.addCommand(monaco.KeyMod.CtrlCmd + monaco.KeyCode.BracketLeft , decreaseFocusedEditorFontSize);
@@ -384,19 +382,128 @@ function disableScroll() {
     };
 }
 
+function getAvailableEditorsWidth() {
+    const editorsContainer = document.getElementById("editors-container");
+    const splitter = document.getElementById("editor-splitter");
+    if (!editorsContainer || !splitter)
+        return 0;
+
+    return editorsContainer.clientWidth - splitter.offsetWidth;
+}
+
+function clampEditorWidthMultiplier(multiplier, availableWidth) {
+    let minMultiplier = MIN_CSHARP_EDITOR_WIDTH_MULTIPLIER;
+    let maxMultiplier = MAX_CSHARP_EDITOR_WIDTH_MULTIPLIER;
+
+    if (availableWidth > 0) {
+        const minPanePx = Math.min(120, availableWidth * 0.2);
+        minMultiplier = Math.max(minMultiplier, minPanePx / availableWidth);
+        maxMultiplier = Math.min(maxMultiplier, 1 - minPanePx / availableWidth);
+    }
+
+    return Math.min(maxMultiplier, Math.max(minMultiplier, multiplier));
+}
+
+function setCSharpEditorWidthMultiplier(multiplier) {
+    const availableWidth = getAvailableEditorsWidth();
+    csharpCodeEditorWidthMultiplier = clampEditorWidthMultiplier(multiplier, availableWidth);
+    updateEditorsSize();
+}
+
+function resizeCSharpEditorBy(delta) {
+    setCSharpEditorWidthMultiplier(csharpCodeEditorWidthMultiplier + delta);
+}
+
+function initializeEditorSplitter() {
+    const splitter = document.getElementById("editor-splitter");
+    const csharpCodePane = document.getElementById("csharpcode-pane");
+    if (!splitter || !csharpCodePane)
+        return;
+
+    let isDragging = false;
+    let startX = 0;
+    let startLeftWidth = 0;
+
+    function stopDragging(pointerId) {
+        if (!isDragging)
+            return;
+
+        isDragging = false;
+        splitter.classList.remove("dragging");
+        document.body.classList.remove("resizing-panels");
+
+        if (pointerId !== undefined && splitter.hasPointerCapture(pointerId))
+            splitter.releasePointerCapture(pointerId);
+    }
+
+    splitter.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0)
+            return;
+
+        e.preventDefault();
+        isDragging = true;
+        startX = e.clientX;
+        startLeftWidth = csharpCodePane.getBoundingClientRect().width;
+
+        splitter.classList.add("dragging");
+        document.body.classList.add("resizing-panels");
+        splitter.setPointerCapture(e.pointerId);
+    });
+
+    splitter.addEventListener("pointermove", (e) => {
+        if (!isDragging)
+            return;
+
+        const availableWidth = getAvailableEditorsWidth();
+        if (availableWidth <= 0)
+            return;
+
+        const newLeftWidth = startLeftWidth + (e.clientX - startX);
+        setCSharpEditorWidthMultiplier(newLeftWidth / availableWidth);
+    });
+
+    splitter.addEventListener("pointerup", (e) => stopDragging(e.pointerId));
+    splitter.addEventListener("pointercancel", (e) => stopDragging(e.pointerId));
+
+    splitter.addEventListener("dblclick", () => {
+        setCSharpEditorWidthMultiplier(DEFAULT_CSHARP_EDITOR_WIDTH_MULTIPLIER);
+    });
+
+    splitter.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            resizeCSharpEditorBy(-0.02);
+        } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            resizeCSharpEditorBy(0.02);
+        } else if (e.key === "Home") {
+            e.preventDefault();
+            setCSharpEditorWidthMultiplier(MIN_CSHARP_EDITOR_WIDTH_MULTIPLIER);
+        } else if (e.key === "End") {
+            e.preventDefault();
+            setCSharpEditorWidthMultiplier(MAX_CSHARP_EDITOR_WIDTH_MULTIPLIER);
+        }
+    });
+}
+
 function updateEditorsSize() {
-    let csharpCodeDiv = document.getElementById("csharpcode");
-    let h = window.innerHeight * 0.94;
-    let w = window.innerWidth * csharpCodeEditorWidthMultiplier;
-    csharpCodeDiv.style.height = `${h}px`;
-    csharpCodeDiv.style.width = `${w - 1}px`;
+    const csharpCodePane = document.getElementById("csharpcode-pane");
+    const splitter = document.getElementById("editor-splitter");
+    const availableWidth = getAvailableEditorsWidth();
+    if (!csharpCodePane || !splitter || availableWidth <= 0)
+        return;
 
-    const cecilifiedCodeDiv = document.getElementById("cecilifiedcode");
-    cecilifiedCodeDiv.style.height = `${h}px`;
-    cecilifiedCodeDiv.style.width = `${window.innerWidth - w}px`;
+    csharpCodeEditorWidthMultiplier = clampEditorWidthMultiplier(csharpCodeEditorWidthMultiplier, availableWidth);
+    const leftWidth = Math.round(availableWidth * csharpCodeEditorWidthMultiplier);
 
-    csharpCode.layout();
-    cecilifiedCode.layout();
+    csharpCodePane.style.flex = `0 0 ${leftWidth}px`;
+    csharpCodePane.style.width = `${leftWidth}px`;
+    splitter.setAttribute("aria-valuenow", String(Math.round(csharpCodeEditorWidthMultiplier * 100)));
+
+    if (csharpCode)
+        csharpCode.layout();
+    if (cecilifiedCode)
+        cecilifiedCode.layout();
 }
 
 function setTooltips(cecilifierVersion,

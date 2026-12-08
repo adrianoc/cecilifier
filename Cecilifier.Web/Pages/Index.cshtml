@@ -19,11 +19,11 @@
     <div id="settingsDiv" class="sidenav">
         <table style="width: 100%">
             <tr>
-                <td>
-                    <table id="cecilifierSettings" style="position: absolute; top: 40px;">
+                <td style="width: 25%; vertical-align: top;">
+                    <table id="cecilifierSettings" style="margin-top: 40px;">
                         <tr>
                             <td colspan="2" align="right" style="background-color: #111;  border: transparent">
-                                <i id="hideSettingsControl" class="glyphicon glyphicon-ok-circle" onclick="hideSettings()"></i>
+                                <i id="hideSettingsControl" class="glyphicon glyphicon-ok-circle" style="cursor: pointer;" onclick="hideSettings()"></i>
                             </td>
                         </tr>
                         <tr>
@@ -32,7 +32,7 @@
                         </tr>
                     </table>
                 </td>
-                <td style='width:75%; text-align: left'>
+                <td style='width:75%; text-align: left; vertical-align: top;'>
                     <div id="formattingSettingsSample-container" style="margin-bottom: 5px;">
                         <div id="_formattingSettingsSample" style="width: 1000px; height: 1000px; border-left: 10px solid white; border-right: 10px solid white"></div></div>
                 </td>
@@ -60,15 +60,28 @@
     </nav>
 
     
-    <table style="width: 100%; height: 100%">
-    <tbody>
-      <tr style="position: absolute; top: 0; right: 0px; left: 0px">
-          <td style="width: 50%; padding-left: 0px;" data-intro="Code to be cecilified, a.k.a the <b>Source</b>.<br/>You can write or paste any valid C# code here." data-step="1"><div id="csharpcode"></div></td>
-          <td style="width: 50%; padding-left: 0px;" data-intro="Cecilified (generated) code, i.e., the equivalent Mono.Cecil/System.Reflection.Metadata API calls that produces the equivalent of compiling the entered C# <b>source</b> code (left pane)." data-step="2"><div id="cecilifiedcode"></div></td>
-      </tr>
-      <tr style="height: 40px">
-          <td colspan="2">
-              <div style="margin-bottom: 35px; display: flex; justify-content: center; align-items: center; gap:5px">
+    <div class="editor-workspace">
+        <div id="editors-container" class="editors-container">
+            <div id="csharpcode-pane" class="editor-pane" data-intro="Code to be cecilified, a.k.a the <b>Source</b>.<br/>You can write or paste any valid C# code here." data-step="1">
+                <div id="csharpcode"></div>
+            </div>
+            <div id="editor-splitter"
+                 class="editor-splitter"
+                 role="separator"
+                 aria-orientation="vertical"
+                 aria-label="Resize source and cecilified code panels"
+                 aria-valuemin="10"
+                 aria-valuemax="90"
+                 aria-valuenow="30"
+                 tabindex="0"
+                 title="Drag to resize panels (double-click to reset)">
+                <div class="editor-splitter-handle"></div>
+            </div>
+            <div id="cecilifiedcode-pane" class="editor-pane editor-pane-right" data-intro="Cecilified (generated) code, i.e., the equivalent Mono.Cecil/System.Reflection.Metadata API calls that produces the equivalent of compiling the entered C# <b>source</b> code (left pane)." data-step="2">
+                <div id="cecilifiedcode"></div>
+            </div>
+        </div>
+        <div class="editor-toolbar">
                   <button type="submit" id="sendbutton" class="button" data-intro="Cecilifies the <b>C# source</b> code, i.e. generates code using Mono.Cecil/System.Reflection.Metadata API calls that produce the equivalent of compiling the entered (left pane) C# source code." data-step="3">Cecilify your code!</button>
                   <button type="submit" id="downloadProject" class="button" data-intro="Generates a complete .csproj project with the Cecilified code that can be downloaded and tested/debugged locally." data-step="4">Generate Project <i class="fa fa-box"></i></button>
                   <div class="btn-group dropup">
@@ -91,11 +104,8 @@
                   <span id="aboutSpan2">
                       <i class="fas fa-question-circle" style="font-size:28px; vertical-align: middle;"></i>
                   </span>
-              </div>
-          </td>
-      </tr>
-    </tbody>
-    </table>
+        </div>
+    </div>
     <div class="lds-ring" style="visibility: hidden" id="spinnerDiv">
         <div></div>
         <div></div>

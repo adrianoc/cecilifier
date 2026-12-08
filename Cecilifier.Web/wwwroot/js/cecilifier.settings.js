@@ -105,7 +105,7 @@ class SettingsManager {
             configInputCell.innerHTML = `<td><input class="cecilifier-input" type="text" placeholder="${this.settings[i].placeholder}" value="${this.settings[i].prefix}" onchange="settings.updateExample(${i}, this.value);"></input></td>`;
         }
 
-        this.settingsTable.style.width = `${window.screen.width - this.settingsTable.parentElement.nextSibling.nextSibling.clientWidth}px`;
+        this.settingsTable.style.width = "100%";
 
         return true;
     }
