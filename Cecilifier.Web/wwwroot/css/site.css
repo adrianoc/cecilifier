@@ -114,6 +114,8 @@ footer {
   
 .cecilifier-input {
     border:rgb(0, 0, 0);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 input::placeholder {
@@ -127,4 +129,95 @@ input::placeholder {
 .line_arrow:before {
     content:"\2B95";
     font-size: 20px;
-}            
+}
+
+.editor-workspace {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.editors-container {
+    display: flex;
+    flex-direction: row;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    background-color: #1e1e1e;
+}
+
+.editor-pane {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.editor-pane-right {
+    flex: 1 1 0;
+}
+
+#csharpcode,
+#cecilifiedcode {
+    width: 100%;
+    height: 100%;
+}
+
+.editor-splitter {
+    flex: 0 0 6px;
+    width: 6px;
+    background-color: #252526;
+    border-left: 1px solid #333333;
+    border-right: 1px solid #333333;
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.editor-splitter-handle {
+    width: 2px;
+    height: 32px;
+    border-radius: 999px;
+    background-color: #6e6e6e;
+    pointer-events: none;
+    transition: background-color 0.15s ease, height 0.15s ease;
+}
+
+.editor-splitter:hover,
+.editor-splitter:focus-visible,
+.editor-splitter.dragging {
+    background-color: #0078d4;
+    border-color: #0078d4;
+    outline: none;
+}
+
+.editor-splitter:hover .editor-splitter-handle,
+.editor-splitter:focus-visible .editor-splitter-handle,
+.editor-splitter.dragging .editor-splitter-handle {
+    background-color: #ffffff;
+    height: 44px;
+}
+
+.editor-toolbar {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+body.resizing-panels,
+body.resizing-panels * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
