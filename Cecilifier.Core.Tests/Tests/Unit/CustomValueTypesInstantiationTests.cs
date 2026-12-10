@@ -35,15 +35,22 @@ public class CustomValueTypesInstantiationTests : CecilifierUnitTestBase
                 @"il_M_3.Emit\(OpCodes.Initobj, st_myStruct_0\);"));
     }
 
-    [TestCase("p")]
-    [TestCase("default(MyStruct)", IgnoreReason = "default() not supported")]
-    public void SimpleStoreToOutStructParameter(string toStore)
+    [TestCase("p", 
+        """
+        			il_M_3.Emit(OpCodes.Ldarg_1);
+        			il_M_3.Emit(OpCodes.Ldarg_2);
+        			il_M_3.Emit(OpCodes.Stobj, st_myStruct_0);
+        """)]
+    
+    [TestCase("default(MyStruct)", 
+        """
+        			il_M_3.Emit(OpCodes.Ldarg_1);
+        			il_M_3.Emit(OpCodes.Initobj, st_myStruct_0);
+        """)]
+    public void SimpleStoreToOutStructParameter(string toStore, string expectation)
     {
-        var result = RunCecilifier($@"struct MyStruct {{ }} class Foo {{ void M(out MyStruct m, MyStruct p) {{ m = {toStore}; }} }}");
-        Assert.That(result.GeneratedCode.ReadToEnd(), Contains.Substring(
-            @"il_M_3.Emit(OpCodes.Ldarg_1);
-			il_M_3.Emit(OpCodes.Ldarg_2);
-			il_M_3.Emit(OpCodes.Stobj, st_myStruct_0);"));
+        var result = RunCecilifier($$"""struct MyStruct { } class Foo { void M(out MyStruct m, MyStruct p) { m = {{toStore}}; } }""");
+        Assert.That(result.GeneratedCode.ReadToEnd(), Contains.Substring(expectation));
     }
 
     [Test]

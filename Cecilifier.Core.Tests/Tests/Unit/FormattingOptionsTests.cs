@@ -68,12 +68,6 @@ namespace Cecilifier.Core.Tests.Tests.Unit
             if (elementKind == ElementKind.None || elementKind == ElementKind.AssemblyReference)
                 return;
 
-            if (elementKind == ElementKind.Label && !camelCasing)
-            {
-                Assert.Ignore("as of Aug/2021 all created labels are camelCase.");
-                return;
-            }
-
             const string source = "using System; public delegate void TestDelegate(); class TestClass { static TestClass() {} public TestClass() {} void Gen<TestGenericParameter>() {} [Obsolete] int TestAttribute; event Action TestEvent; public void Bar(int TestParameter) { int local1 = 0; if (TestParameter == local1) {} Gen<int>(); } int TestField; int TestProperty {get;set;} } struct TestStruct {} enum TestEnum {} interface TestInterface {} record TestRecord;";
             var namingOptions = NamingOptions.Default;
             var casingValidation = "a-z";
