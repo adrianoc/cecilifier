@@ -100,21 +100,14 @@ namespace Cecilifier.Core.Extensions
             return (T) new TypeDeclarationResolver().Resolve(node);
         }
 
-        [Conditional("DEBUG")]
-        public static void DumpTo(this IList<Mapping> self, TextWriter textWriter)
-        {
-            textWriter.WriteLine(self.DumpAsString());
-        }
-
         public static string DumpAsString(this IList<Mapping> self)
         {
             var sb = new StringBuilder();
-#if DEBUG            
+
             foreach (var mapping in self)
             {
-                sb.AppendLine($"{mapping.Node.HumanReadableSummary(),60} {mapping.Source} <- -> {mapping.Cecilified}");
+                sb.AppendLine(mapping.ToString());
             }
-#endif
             return sb.ToString();
         }
     }

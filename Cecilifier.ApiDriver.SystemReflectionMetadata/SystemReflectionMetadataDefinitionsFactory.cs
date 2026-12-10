@@ -11,6 +11,7 @@ using Cecilifier.Core.ApiDriver.Attributes;
 using Cecilifier.Core.ApiDriver.DefinitionsFactory;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Misc;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
@@ -799,6 +800,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         foreach (var local in locals)
         {
+            using LineInformationTracker tracker = local.DeclarationNode == null ? new() : LineInformationTracker.Track(context, local.DeclarationNode);
             local.EmitFunction(context, encoderVar, local.Type);
         }
         

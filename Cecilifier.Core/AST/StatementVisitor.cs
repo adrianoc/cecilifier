@@ -173,7 +173,7 @@ namespace Cecilifier.Core.AST
                 var currentMethodVar = Context.DefinitionVariables.GetLastOf(VariableMemberKind.Method);
                 var localVar = node.Declaration.Variables[0];
                 var resolvedVarType = Context.TypeResolver.MakeByRefType(Context.TypeResolver.Resolve(pointerType.PointedAtType, new TypeResolutionContext(ResolveTargetKind.LocalVariable, TypeResolutionOptions.IsByRef)));
-                Context.ApiDefinitionsFactory.LocalVariable(Context, new(localVar.Identifier.Text, resolvedVarType, currentMethodVar.VariableName));
+                Context.ApiDefinitionsFactory.LocalVariable(Context, new(localVar.Identifier.Text, resolvedVarType, currentMethodVar.VariableName, localVar));
                 ProcessVariableInitialization(localVar, declaredType);
             }
 
@@ -306,7 +306,7 @@ namespace Cecilifier.Core.AST
                 ? ResolveExpressionType(localVar.Initializer?.Value, ResolveTargetKind.LocalVariable)
                 : ResolveType(type, ResolveTargetKind.LocalVariable);
 
-            return Context.ApiDefinitionsFactory.LocalVariable(Context, new(localVar.Identifier.Text, resolvedVarType, methodVar.VariableName));
+            return Context.ApiDefinitionsFactory.LocalVariable(Context, new(localVar.Identifier.Text, resolvedVarType, methodVar.VariableName, localVar.Identifier));
         }
 
         private void ProcessVariableInitialization(VariableDeclaratorSyntax localVar, ITypeSymbol variableType)
