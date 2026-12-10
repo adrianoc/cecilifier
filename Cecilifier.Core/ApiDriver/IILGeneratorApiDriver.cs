@@ -14,7 +14,7 @@ namespace Cecilifier.Core.ApiDriver;
 /// </summary>
 public interface IILGeneratorApiDriver
 {
-    ApiDriverCapabilities DriverCapabilities => ApiDriverCapabilities.None;
+    ApiDriverCapabilities DriverCapabilities { get; }
     
     string AsCecilApplication(string cecilifiedCode, string comment, string mainTypeName, string? entryPointVar);
     

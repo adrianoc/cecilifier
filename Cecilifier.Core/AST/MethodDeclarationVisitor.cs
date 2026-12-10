@@ -70,20 +70,17 @@ namespace Cecilifier.Core.AST
 
         public override void VisitParameterList(ParameterListSyntax node)
         {
-            if (node.Parameters.Count > 0)
-            {
-                Context.WriteNewLine();
-                Context.WriteComment($"Parameters of '{node.Parent.HumanReadableSummary()}'");
-            }
+            if (node.Parameters.Count == 0 || !Context.ApiDriver.DriverCapabilities.HasFlag(ApiDriverCapabilities.RequiresExplicitParameterSyntaxHandling))
+                return;
+            
+            Context.WriteNewLine();
+            Context.WriteComment($"Parameters of '{node.Parent.HumanReadableSummary()}'");
+                
             base.VisitParameterList(node);
         }
 
         public override void VisitParameter(ParameterSyntax node)
         {
-            if (!Context.ApiDriver.DriverCapabilities.HasFlag(ApiDriverCapabilities.RequiresExplicitParameterSyntaxHandling))
-            {
-                return;
-            }
             var paramVar = Context.Naming.Parameter(node);
             using var _ = LineInformationTracker.Track(Context, node);
             

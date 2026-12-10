@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Cecilifier.Core.Mappings
 {
-    internal struct LineInformationTracker : IDisposable
+    internal ref struct LineInformationTracker : IDisposable
     {
         private readonly IVisitorContext _context;
         private readonly SyntaxNode _node;
