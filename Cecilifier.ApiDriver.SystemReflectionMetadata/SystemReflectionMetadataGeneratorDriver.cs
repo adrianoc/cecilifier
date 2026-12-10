@@ -12,7 +12,7 @@ using OpCode = System.Reflection.Emit.OpCode;
 
 namespace Cecilifier.ApiDriver.SystemReflectionMetadata;
 
-public class SystemReflectionMetadataGeneratorDriver : ILGeneratorApiDriverBase, IILGeneratorApiDriver
+public class SystemReflectionMetadataGeneratorDriver : IILGeneratorApiDriver
 {
     public string AsCecilApplication(string cecilifiedCode, string comment, string mainTypeName, string? entryPointVar)
     {
@@ -124,7 +124,7 @@ public class SystemReflectionMetadataGeneratorDriver : ILGeneratorApiDriverBase,
 
     public ApiDriverCapabilities DriverCapabilities => ApiDriverCapabilities.None;
     
-    public int PreambleLineCount => 74;
+    public int PreambleLineCount => 85;
     
     public IReadOnlyCollection<string> AssemblyReferences { get; } = [typeof(System.Reflection.Metadata.BlobBuilder).Assembly.Location];
     public IApiDriverDefinitionsFactory CreateDefinitionsFactory() => new SystemReflectionMetadataDefinitionsFactory();

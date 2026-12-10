@@ -17,7 +17,10 @@ public interface IILGeneratorApiDriver
     ApiDriverCapabilities DriverCapabilities => ApiDriverCapabilities.None;
     
     string AsCecilApplication(string cecilifiedCode, string comment, string mainTypeName, string? entryPointVar);
+    
+    // The # of lines before the 1st cecilified line of code (see `cecilifiedCode` parameter from AsCecilApplication())
     int PreambleLineCount { get; }
+    
     IReadOnlyCollection<string> AssemblyReferences { get; }
     
     IApiDriverDefinitionsFactory CreateDefinitionsFactory();
