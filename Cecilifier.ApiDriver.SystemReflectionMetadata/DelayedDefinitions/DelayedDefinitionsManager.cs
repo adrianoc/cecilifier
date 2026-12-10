@@ -5,6 +5,7 @@ using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.TypeSystem;
 using Cecilifier.Core.Variables;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Cecilifier.ApiDriver.SystemReflectionMetadata.DelayedDefinitions;
@@ -98,7 +99,7 @@ public class DelayedDefinitionsManager
 
     public int RegisterLocalVariable(LocalVariableDefinitionContext localVariableDefinitionContext, Action<IVisitorContext, string, ResolvedType> action)
     {
-        var localVariable = new LocalVariableRecord(localVariableDefinitionContext.Name, localVariableDefinitionContext.Type, action);
+        var localVariable = new LocalVariableRecord(localVariableDefinitionContext.Name, localVariableDefinitionContext.DeclarationNode, localVariableDefinitionContext.Type, action);
 
         var method = _postponedTypeDefinitions.Values.SelectMany(ptd => ptd.Methods).Single(pmd => pmd.MethodVariable == localVariableDefinitionContext.MethodVariable);
         Debug.Assert(method != null, $"Method with variable name {localVariableDefinitionContext.MethodVariable} was not found.");

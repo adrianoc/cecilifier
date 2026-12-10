@@ -489,7 +489,7 @@ namespace Cecilifier.Core.AST
                 var resolvedOutArgType = Context.TypeResolver.Resolve(localSymbol.Type, ResolveTargetKind.LocalVariable);
 
                 DefinitionVariable methodVar = Context.DefinitionVariables.GetLastOf(VariableMemberKind.Method);
-                var outLocalName = Context.ApiDefinitionsFactory.LocalVariable(Context, new(designation.Identifier.Text, resolvedOutArgType, methodVar.VariableName)).VariableName;
+                var outLocalName = Context.ApiDefinitionsFactory.LocalVariable(Context, new(designation.Identifier.Text, resolvedOutArgType, methodVar.VariableName, designation)).VariableName;
 
                 Context.ApiDriver.WriteCilInstruction(Context, ilVar, OpCodes.Ldloca_S, outLocalName.AsToken());
             }

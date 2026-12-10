@@ -1,15 +1,21 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using Cecilifier.ApiDriver.MonoCecil;
+using Cecilifier.ApiDriver.SystemReflectionMetadata;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Naming;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 
 namespace Cecilifier.Core.Tests.Tests.Unit
 {
-    [TestFixture(typeof(MonoCecilContext), TestName = "Mono.Cecil")]
-    public class MappingTests<TContext> where TContext : IVisitorContext
+    [TestFixture]
+    public class MappingTests
     {
         [Test]
         public void Test_CecilifierPreamble_LineCount()
@@ -88,7 +94,74 @@ namespace Cecilifier.Core.Tests.Tests.Unit
             Assert.That(cecilifiedLines[result.Mappings[1].Cecilified.Begin.Line], Contains.Substring("//Method : Sum"), message);
         }
 
-        private static CecilifierResult RunCecilifier(string code)
+        [Test]
+        public void SRM_SmokingTest()
+        {
+            var snippet = """
+                          class Foo
+                          {
+                              void TestLocalVariables(int j)
+                              {
+                          /*
+                          0         1         2         3
+                          0123456789012345678901234567890123456789
+                          */
+                                 int xyz = j + 1; // Line #9
+                                 if (j > 10)
+                                 {
+                                     string theString = "yeah"; // Line #12
+                                 }
+                              }    
+                          }
+                          """;
+            
+            var result = RunCecilifier<SystemReflectionMetadataContext>(snippet);
+
+            ReadOnlySpan<char> generatedCode = result.GeneratedCode.ReadToEnd();
+            
+            AssertMapping(generatedCode, result.Mappings, snippet, 9, "xyz", @"Int32\(\)");
+            AssertMapping(generatedCode, result.Mappings, snippet, 12, "theString", @"String\(\)");
+
+            static void AssertMapping(ReadOnlySpan<char> generatedCode, IList<Mapping> mappings, ReadOnlySpan<char> snippet, int line, string expected, ReadOnlySpan<char> expectedType)
+            {
+                var nodesAtLine = mappings.Where(m => m.Source.Begin.Line == line);
+                Span<Range> ranges = stackalloc Range[128];
+                
+                var count = snippet.Split(ranges, '\n');
+                Assert.That(count, Is.LessThan(128), "Not enough space in the stackalloced range.");
+                
+                foreach (var node in nodesAtLine)
+                {
+                    // extracts the exact string from the mapped region                    
+                    var mappedSourceContent = snippet[ranges[node.Source.Begin.Line - 1]][new Range(node.Source.Begin.Column - 1, node.Source.End.Column)];
+                    if (mappedSourceContent.Trim().CompareTo(expected, StringComparison.OrdinalIgnoreCase) == 0)
+                    {
+                        // we found the expected string... lets check the cecilified code and look for a variable being added with an specific type. 
+                        int targetLine = node.Cecilified.Begin.Line;
+                        count = generatedCode.Split(ranges, '\n');
+                        
+                        // Cecilified code is usually much longer than the snippet and probably has more than ranges.Length lines
+                        // in that case `count` will be equal ranges.Length and the last range will represent the region of the 
+                        // string not split.
+                        while (count == ranges.Length && targetLine > count)
+                        {
+                            targetLine -= count;
+                            
+                            generatedCode = generatedCode[ranges[^1]]; // take the reminder of the string (not splited region)
+                            count = generatedCode.Split(ranges, '\n'); // and split it again.
+                        }
+                        
+                        Assert.That(generatedCode[ranges[targetLine]].ToString(), Does.Match($"""\s*l_testLocalVariables_Encoder_\d+\.AddVariable\(\).Type\(isByRef: false\).{expectedType};"""));
+                        
+                        return;
+                    }
+                }
+                
+                Assert.Fail($"{expected} variable name mapping not found.");
+            }
+        }
+
+        private static CecilifierResult RunCecilifier<TContext>(string code) where TContext : IVisitorContext
         {
             var memoryStream = new MemoryStream();
             memoryStream.Write(System.Text.Encoding.ASCII.GetBytes(code));
@@ -97,5 +170,7 @@ namespace Cecilifier.Core.Tests.Tests.Unit
             var options = new CecilifierOptions { References = TContext.BclAssembliesForCompilation(), Naming = new DefaultNameStrategy()};
             return  Cecilifier.Process<TContext>(memoryStream, options);
         }
+        
+        private static CecilifierResult RunCecilifier(string code) => RunCecilifier<MonoCecilContext>(code);
     }
 }

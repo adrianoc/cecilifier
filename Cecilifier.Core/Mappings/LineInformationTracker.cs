@@ -4,16 +4,19 @@ using Microsoft.CodeAnalysis;
 
 namespace Cecilifier.Core.Mappings
 {
-    internal ref struct LineInformationTracker : IDisposable
+    public ref struct LineInformationTracker : IDisposable
     {
         private readonly IVisitorContext _context;
-        private readonly SyntaxNode _node;
+        private readonly Location _location;
         private Mapping _current;
 
-        private LineInformationTracker(IVisitorContext context, SyntaxNode node)
+        private LineInformationTracker(IVisitorContext context, SyntaxNode node) : this(context, node.GetLocation()) { }
+        private LineInformationTracker(IVisitorContext context, SyntaxToken token) : this(context, token.GetLocation()) { }
+        
+        private LineInformationTracker(IVisitorContext context, Location location)
         {
             _context = context;
-            _node = node;
+            _location = location;
             _current = new Mapping();
 
             BeginSourceElement();
@@ -30,14 +33,16 @@ namespace Cecilifier.Core.Mappings
             _current = null;
         }
 
-        internal static LineInformationTracker Track(IVisitorContext context, SyntaxNode node) => new LineInformationTracker(context, node);
+        public static LineInformationTracker Track<TNodeKind>(IVisitorContext context, TNodeKind node) => node switch
+        {
+            SyntaxNode syntaxNode => new(context, syntaxNode),
+            SyntaxToken token => new(context, token),
+            _ => throw new NotSupportedException($"Node {node.GetType()} is not supported.")
+        };
 
         private void BeginSourceElement()
         {
-            var sourceStart = _node.GetLocation().GetLineSpan();
-#if DEBUG
-            _current.Node = _node;
-#endif
+            var sourceStart = _location.GetLineSpan();
 
             _current.Source.Begin.Line = sourceStart.StartLinePosition.Line + 1;
             _current.Source.Begin.Column = sourceStart.StartLinePosition.Character + 1;
