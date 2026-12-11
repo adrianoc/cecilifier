@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Misc;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
@@ -33,6 +34,8 @@ public class SystemReflectionMetadataMemberResolver(SystemReflectionMetadataCont
 
             context.WriteNewLine();
             context.DefinitionVariables.RegisterMethod(toBeFound.WithVariableName(methodRefVar));
+            context.WriteComment($"[{methodRefVar}] {method}");
+            context.WriteNewLine();
         }
 
         if (method.IsGenericMethod && (!method.IsDefinition || method.IsDefinedInCurrentAssembly(context)))
@@ -91,27 +94,27 @@ public class SystemReflectionMetadataMemberResolver(SystemReflectionMetadataCont
         }
 
         context.Generate($$"""
-                              var {{methodSignatureBlobVar}} = new BlobBuilder();
+                            var {{methodSignatureBlobVar}} = new BlobBuilder();{{Utils.GetCallLine(out var blockFirstLine)}}
 
-                              new BlobEncoder({{methodSignatureBlobVar}}).
-                                  MethodSignature(isInstanceMethod: {{(options != MemberOptions.Static).ToKeyword()}}, genericParameterCount: {{typeParameters.Count}}).
-                                  Parameters({{parameters.Count}},
-                                      returnTypeEncoder => 
-                                      {
-                                          {{requiredModifierOrEmpty}}returnTypeEncoder.{{returnType}};
-                                      },
-                                      parameters => 
-                                      {
-                                          {{ string.Join('\n', parameters.Select(p => ParameterExpressionFor(context, p))) }}
-                                      });
+                            new BlobEncoder({{methodSignatureBlobVar}}).
+                                MethodSignature(isInstanceMethod: {{(options != MemberOptions.Static).ToKeyword()}}, genericParameterCount: {{typeParameters.Count}}).
+                                Parameters({{parameters.Count}},
+                                    returnTypeEncoder => 
+                                    {
+                                        {{requiredModifierOrEmpty}}returnTypeEncoder.{{returnType}};
+                                    },
+                                    parameters => 
+                                    {
+                                        {{ string.Join('\n', parameters.Select(p => ParameterExpressionFor(context, p, blockFirstLine--))) }}
+                                    });
 
-                              var {{methodSignatureVar}} = metadata.GetOrAddBlob({{methodSignatureBlobVar}});
-                              var {{methodRefVar}} = metadata.AddMemberReference(
-                                                                  {{declaringTypeVariable}},
-                                                                  metadata.GetOrAddString("{{methodName}}"),
-                                                                  {{methodSignatureVar}});
-                              """);
-
+                            var {{methodSignatureVar}} = metadata.GetOrAddBlob({{methodSignatureBlobVar}});
+                            var {{methodRefVar}} = metadata.AddMemberReference(
+                                                                {{declaringTypeVariable}},
+                                                                metadata.GetOrAddString("{{methodName}}"),
+                                                                {{methodSignatureVar}});
+                            """);
+         
           context.WriteNewLine();
           context.DefinitionVariables.RegisterMethod(methodReferenceToFind.WithVariableName(methodRefVar));
 
@@ -223,7 +226,11 @@ public class SystemReflectionMetadataMemberResolver(SystemReflectionMetadataCont
 
     #region Non public members
     
-    private static string ParameterExpressionFor(SystemReflectionMetadataContext context, ParameterSpec p) => $"""parameters.AddParameter().{p.ElementTypeResolver?.Invoke(context, p) ?? p.ElementType.Expression};""";
-    
+    private static string ParameterExpressionFor(SystemReflectionMetadataContext context, ParameterSpec p, int blockFirstLine, [CallerLineNumber] int callerLineNumber = 0)
+    {
+        using var _ = LineInformationTracker.Track(context, p.RelatedSyntaxNode, callerLineNumber - blockFirstLine);
+        return $"""parameters.AddParameter().{p.ElementTypeResolver?.Invoke(context, p) ?? p.ElementType.Expression};""";
+    }
+
     #endregion
 }

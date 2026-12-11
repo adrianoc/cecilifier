@@ -20,7 +20,7 @@ public class SystemReflectionMetadataContext : CecilifierContextBase, IVisitorCo
         MemberResolver = new SystemReflectionMetadataMemberResolver(this);
         
         CecilifiedLineNumber += ApiDriver.PreambleLineCount;
-        StartLineNumber = CecilifiedLineNumber;
+        StartLineNumber = ApiDriver.PreambleLineCount;
         ApiDefinitionsFactory = ApiDriver.CreateDefinitionsFactory();
     }
     
