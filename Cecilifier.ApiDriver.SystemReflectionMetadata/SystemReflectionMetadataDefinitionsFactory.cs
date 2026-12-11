@@ -418,15 +418,20 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
 
         var nameAsIdentifier = typeName.ToValidIdentifier();
         var parameterCtorSignatureVar = context.Naming.SyntheticVariable($"{nameAsIdentifier}_ctorSignature", ElementKind.MemberReference);
+
         context.Generate(
             $$"""
-              var {{parameterCtorSignatureVar}} = new BlobBuilder();
+              var {{parameterCtorSignatureVar}} = new BlobBuilder();{{Utils.GetCallLine(out var blockFirstLine)}}
               new BlobEncoder({{parameterCtorSignatureVar}})
-                     .MethodSignature(isInstanceMethod: {{ (!isStatic).ToKeyword()}})
+                     .MethodSignature(isInstanceMethod: {{(!isStatic).ToKeyword()}})
                      .Parameters({{parameters.Length}}, returnType => returnType.Void(), parameters => 
-                     {
-                     {{
-                         string.Join('\n', parameters.Select(p => $"""parameters.AddParameter().{p.ElementType};"""))
+                     {{{Utils.GetCallLine(out var line)}}
+                     {{  
+                         string.Join('\n', parameters.Select(p =>
+                         {
+                             using var _ = LineInformationTracker.Track(context, p.RelatedSyntaxNode, line - blockFirstLine--);
+                             return $"""parameters.AddParameter().{p.ElementType};""";
+                         }))
                      }} 
                      });
               """);

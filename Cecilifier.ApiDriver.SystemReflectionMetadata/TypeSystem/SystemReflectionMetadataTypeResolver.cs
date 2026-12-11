@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Cecilifier.Core;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Misc;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
 using Cecilifier.Core.Variables;
@@ -313,10 +314,10 @@ public class SystemReflectionMetadataTypeResolver(SystemReflectionMetadataContex
     protected override ResolvedType MakeFunctionPointerType(IFunctionPointerTypeSymbol functionPointer, in TypeResolutionContext resolutionContext)
     {
         return $$"""
-                Type().FunctionPointer(SignatureCallingConvention.Default, FunctionPointerAttributes.None, {{functionPointer.Signature.TypeParameters.Length}}).Parameters(
+                Type().FunctionPointer(SignatureCallingConvention.Default, FunctionPointerAttributes.None, {{functionPointer.Signature.TypeParameters.Length}}).Parameters({{Utils.GetCallLine(out var blockFirstLine)}}
                         {{functionPointer.Signature.Parameters.Length}},
                         returnEncoder => returnEncoder.{{_context.TypeResolver.Resolve(functionPointer.Signature.ReturnType, functionPointer.Signature.ReturnType.NewTypeResolutionContextFor(ResolveTargetKind.ReturnType))}},
-                        parameterEncoder => { {{ string.Join("", functionPointer.Signature.Parameters.Select(p => TypeSystemHelpers.ParameterExpressionFor(_context, p))) }} }
+                        parameterEncoder => { {{ string.Join("", functionPointer.Signature.Parameters.Select(p => TypeSystemHelpers.ParameterExpressionFor(_context, p, ref blockFirstLine))) }} }
                 );
                 """;
     }

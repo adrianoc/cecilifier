@@ -11,6 +11,7 @@ public record ParameterSpec(string Name, ResolvedType ElementType, RefKind RefKi
     public virtual ResolvedType ElementType { get; } = ElementType;
     public virtual string? RegistrationTypeName { get; init; }
     public virtual string? ParamsAttributeName { get; init; }
+    public object? RelatedSyntaxNode { get; init; }
 }
 
 public record ParameterSymbolParameterSpec(IParameterSymbol Parameter, IVisitorContext Context, string MethodVariable) : ParameterSpec(Parameter.Name, string.Empty, Parameter.RefKind, Constants.ParameterAttributes.None)

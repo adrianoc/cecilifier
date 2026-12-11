@@ -1157,7 +1157,11 @@ function setupCursorTracking() {
 
         if (matchIndex !== -1)
         {
-            cecilifiedCode.setSelection({startColumn: blockMappings[matchIndex].Cecilified.Begin.Column, endColumn: blockMappings[matchIndex].Cecilified.End.Column, startLineNumber: blockMappings[matchIndex].Cecilified.Begin.Line, endLineNumber: blockMappings[matchIndex].Cecilified.End.Line});
+            const endColumn = blockMappings[matchIndex].Cecilified.End.Column === 0 && blockMappings[matchIndex].Cecilified.Begin.Line === blockMappings[matchIndex].Cecilified.End.Line
+                                                ? cecilifiedCode.getModel().getLineMaxColumn(blockMappings[matchIndex].Cecilified.Begin.Line)
+                                                : blockMappings[matchIndex].Cecilified.End.Column;
+
+            cecilifiedCode.setSelection({startColumn: blockMappings[matchIndex].Cecilified.Begin.Column, endColumn: endColumn, startLineNumber: blockMappings[matchIndex].Cecilified.Begin.Line, endLineNumber: blockMappings[matchIndex].Cecilified.End.Line});
             cecilifiedCode.revealLineNearTop(blockMappings[matchIndex].Cecilified.Begin.Line);
         }        
     });    
