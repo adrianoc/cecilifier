@@ -12,6 +12,7 @@ using Cecilifier.Core.ApiDriver.DefinitionsFactory;
 using Cecilifier.Core.ApiDriver.Handles;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Misc;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
@@ -516,6 +517,8 @@ internal class MonoCecilDefinitionsFactory : DefinitionsFactoryBase, IApiDriverD
         var genericTypeParamEntries = ArrayPool<(string genParamDefVar, ITypeParameterSymbol typeParameterSymbol)>.Shared.Rent(typeParamList.Count);
         for (int i = 0; i < typeParamList.Count; i++)
         {
+            using var _ = LineInformationTracker.Track(context, typeParamList[i], exps.Count);
+
             var symbol = context.SemanticModel.GetDeclaredSymbol(typeParamList[i]).EnsureNotNull();
             var genericParamName = typeParamList[i].Identifier.Text;
 
@@ -575,6 +578,7 @@ internal class MonoCecilDefinitionsFactory : DefinitionsFactoryBase, IApiDriverD
 
             foreach (var type in typeParam.ConstraintTypes)
             {
+                using var _ = LineInformationTracker.Track(context, type.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(), exps.Count);
                 exps.Add($"{genParamDefVar}.Constraints.Add(new GenericParameterConstraint({context.TypeResolver.Resolve(type, ResolveTargetKind.TypeReference)}));");
             }
         }
