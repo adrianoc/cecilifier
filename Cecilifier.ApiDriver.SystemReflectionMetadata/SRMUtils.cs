@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
 using Microsoft.CodeAnalysis;
@@ -15,6 +16,7 @@ internal struct SRMUtils
         var index = 0;
         foreach (var genericTypeParameter in typeParameters)
         {
+            using var _ = LineInformationTracker.Track(ctx, genericTypeParameter);
             var typeParameterSymbol = ctx.SemanticModel.GetDeclaredSymbol(genericTypeParameter).EnsureNotNull<ISymbol, ITypeParameterSymbol>();
             var typeParameterVarName = ctx.Naming.SyntheticVariable(typeParameterSymbol.Name, ElementKind.GenericParameter);
             
