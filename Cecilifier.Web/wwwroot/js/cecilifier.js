@@ -1346,3 +1346,8 @@ function setLastUsedTargetApi(targetApi) {
     const previousSessionState = { targetApi: targetApi };
     setCookie(cookieName, JSON.stringify(previousSessionState), 365);
 }
+
+function setTargetApiDriver(targetApi) {
+    document.getElementById('targetApiButton').innerHTML = `Targeting: ${targetApi.innerText} <span class='caret'>`;
+    cecilifiedCode.setValue("");
+}

@@ -88,8 +88,8 @@
                       <button type="button" id="targetApiButton" class="button dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-intro="Select the target API for the Cecilified code. The default is Mono.Cecil, but you can also choose System.Reflection.Metadata (experimental).<br/>Once selected, Cecilifier will remember your choice." data-step="5">Targeting: Mono.Cecil <span class="caret"></span>
                       </button>
                       <ul class="dropdown-menu">
-                          <li><a href="#" onclick="document.getElementById('targetApiButton').innerHTML = 'Targeting: Mono.Cecil <span class=\'caret\'>'">Mono.Cecil</a></li>
-                          <li><a href="#" onclick="document.getElementById('targetApiButton').innerHTML = 'Targeting: System.Reflection.Metadata <span class=\'caret\'>'">System.Reflection.Metadata</a></li>
+                          <li><a href="#" onclick="setTargetApiDriver(this)">Mono.Cecil</a></li>
+                          <li><a href="#" onclick="setTargetApiDriver(this)">System.Reflection.Metadata</a></li>
                       </ul>
                   </div>
                   <button class="button" id="copyToClipboard" onclick="copyToClipboard('copyPastHelper');"><i class="fa fa-copy"></i></button>
