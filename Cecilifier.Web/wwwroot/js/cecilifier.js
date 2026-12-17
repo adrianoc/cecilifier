@@ -1161,7 +1161,35 @@ function setupCursorTracking() {
                                                 ? cecilifiedCode.getModel().getLineMaxColumn(blockMappings[matchIndex].Cecilified.Begin.Line)
                                                 : blockMappings[matchIndex].Cecilified.End.Column;
 
-            cecilifiedCode.setSelection({startColumn: blockMappings[matchIndex].Cecilified.Begin.Column, endColumn: endColumn, startLineNumber: blockMappings[matchIndex].Cecilified.Begin.Line, endLineNumber: blockMappings[matchIndex].Cecilified.End.Line});
+            let selections = [];
+            selections.push(
+                {
+                    selectionStartColumn: blockMappings[matchIndex].Cecilified.Begin.Column,
+                    positionColumn: endColumn,
+                    selectionStartLineNumber: blockMappings[matchIndex].Cecilified.Begin.Line,
+                    positionLineNumber: blockMappings[matchIndex].Cecilified.End.Line
+                });
+            
+            if(blockMappings[matchIndex].Cecilified.Related.length > 0)
+            {
+                for(let ii = 0; ii < blockMappings[matchIndex].Cecilified.Related.length; ii++)
+                {
+                    let related = blockMappings[matchIndex].Cecilified.Related[ii];
+                    const relatedEndColumn = related.End.Column === 0 && related.Begin.Line === related.End.Line
+                        ? cecilifiedCode.getModel().getLineMaxColumn(related.Begin.Line)
+                        : related.End.Column;
+
+                    selections.push(
+                        {
+                            selectionStartColumn: related.Begin.Column,
+                            positionColumn: relatedEndColumn,
+                            selectionStartLineNumber: related.Begin.Line,
+                            positionLineNumber: related.End.Line 
+                        });
+                }
+            }
+            
+            cecilifiedCode.setSelections(selections);
             cecilifiedCode.revealLineNearTop(blockMappings[matchIndex].Cecilified.Begin.Line);
         }        
     });    

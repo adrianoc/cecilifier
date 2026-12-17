@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Buffers.Text;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -287,6 +288,8 @@ namespace Cecilifier.Web
         
         private static byte[] JsonSerializedBytes(string data, char kind, CecilifierResult cecilifierResult)
         {
+            DumpingMappings(cecilifierResult);
+            
             var cecilifiedWebResult = new CecilifiedWebResult
             {
                 Status = 0,
@@ -296,11 +299,23 @@ namespace Cecilifier.Web
                 Clients = CecilifierApplication.UniqueClients,
                 Kind = kind,
                 MainTypeName = cecilifierResult.MainTypeName,
-                Mappings = cecilifierResult.Mappings.OrderBy(x => x.Cecilified.Length).ToArray(),
+                Mappings = cecilifierResult.Mappings.OrderByDescending(x => x, new MappingComparer()).ToArray(),
                 Diagnostics = cecilifierResult.Diagnostics
             };
 
             return JsonSerializer.SerializeToUtf8Bytes(cecilifiedWebResult);
+        }
+
+        [Conditional("DEBUG")]
+        private static void DumpingMappings(CecilifierResult cecilifierResult)
+        {
+            Console.WriteLine("Cecilified/Snippet mappings:");
+            int i = 0;
+            foreach (var m in cecilifierResult.Mappings.OrderByDescending(x => x, new MappingComparer()))
+            {
+                Console.WriteLine($"[{i++}] {m}");
+            }
+            Console.WriteLine();
         }
 
         private Task SendExceptionToChatAsync(Exception exception, byte[] code, int length)

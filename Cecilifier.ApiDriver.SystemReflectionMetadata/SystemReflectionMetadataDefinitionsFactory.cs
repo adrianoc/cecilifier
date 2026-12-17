@@ -626,7 +626,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         var definitionsManager = TypedContext(context).DelayedDefinitionsManager;
         
         definitionsManager.RegisterProperty(definitionContext.Member.Name, definitionContext.Member.DefinitionVariable, declaringTypeName, propertyParameters, propertyType, 
-            static (context,  propertyName, propertyDefinitionVariable, declaringTypeName, parameters, propertyType) =>
+             static (context,  propertyName, propertyDefinitionVariable, declaringTypeName, parameters, propertyType) =>
                             { 
                                 var getterTbf = new MethodDefinitionVariable(declaringTypeName, $"get_{propertyName}", parameters.Select(p => p.ElementType.Expression).ToArray(), []);
                                 var setterTbf = new MethodDefinitionVariable(declaringTypeName, $"set_{propertyName}", [.. parameters.Select(p => p.ElementType.Expression), propertyType.Expression], []);
@@ -634,11 +634,13 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                                 var getterMethodVariable = context.DefinitionVariables.GetMethodVariable(getterTbf);
                                 var setterMethodVariable = context.DefinitionVariables.GetMethodVariable(setterTbf);
 
-                                foreach (var accessor in new[] {(getterMethodVariable, "Getter"), (setterMethodVariable, "Setter") })
+                                foreach (var accessor in new[] {(getterMethodVariable, "Getter", "get"), (setterMethodVariable, "Setter", "set") })
                                 {
                                     if (!accessor.Item1.IsValid)
                                         continue;
-                                    
+
+                                    // the 'key', i.e. `accessor_PropertyName` is registered in PropertyDeclarationVisitor.AddGetter/SetterMethod().
+                                    using var _ = LineInformationTracker.TrackRelated(context, $"{accessor.Item3}_{propertyName}"); 
                                     context.Generate($"""
                                                       // Associate method {accessor.Item1.MemberName} with property {propertyName}
                                                       metadata.AddMethodSemantics(
@@ -788,7 +790,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
 
     IEnumerable<string> IApiDriverDefinitionsFactory.SetStructLayoutAttribute(IVisitorContext context, string structDefinitionVariable, TypeLayoutProperty[] properties)
     {
-        return [];
+        return Array.Empty<string>();
     }
 
     private SystemReflectionMetadataContext TypedContext(IVisitorContext context) => ((SystemReflectionMetadataContext) context);

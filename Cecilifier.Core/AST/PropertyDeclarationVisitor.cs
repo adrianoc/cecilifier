@@ -121,7 +121,6 @@ namespace Cecilifier.Core.AST
 
         private string? ProcessPropertyAccessors(BasePropertyDeclarationSyntax node, string propertyDeclaringTypeVar, string propDefVar, string propertyName, List<ParameterSpec> parameters, ArrowExpressionClauseSyntax? arrowExpression)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var propertySymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull<ISymbol, IPropertySymbol>();
 
             PropertyGenerator generator = new (Context);
@@ -169,6 +168,9 @@ namespace Cecilifier.Core.AST
 
             void AddSetterMethod(IPropertySymbol property, AccessorDeclarationSyntax accessor)
             {
+                using var trackedLine = LineInformationTracker.Track(Context, accessor);
+                trackedLine.AssociatedWith($"set_{property.Name}");
+                
                 var setMethodVar = Context.Naming.SyntheticVariable("set", ElementKind.LocalVariable);
                 var ilContext = propertySymbol.ContainingType.TypeKind == TypeKind.Interface 
                                                             ? null 
@@ -227,6 +229,9 @@ namespace Cecilifier.Core.AST
 
             void AddGetterMethod(AccessorDeclarationSyntax accessor)
             {
+                using var trackedLine = LineInformationTracker.Track(Context, accessor);
+                trackedLine.AssociatedWith($"get_{propertyName}");
+                
                 var getMethodVar = Context.Naming.SyntheticVariable("get", ElementKind.Method);
                 using var getterMethodScope = AddGetterMethodGuts(getMethodVar, out var ilVar);
                 if (ilVar == null)
@@ -301,7 +306,9 @@ namespace Cecilifier.Core.AST
         private string AddPropertyDefinition(BasePropertyDeclarationSyntax propertyDeclarationSyntax, string declaringTypeVariable, string declaringTypeName, string propName, List<ParameterSpec> propertyParameters, ResolvedType propertyType)
         {
             var propDefVar = Context.Naming.PropertyDeclaration(propertyDeclarationSyntax);
-            var mdc = new BodiedMemberDefinitionContext(propName, propDefVar, declaringTypeVariable, propertyDeclarationSyntax.IsStatic() ?  MemberOptions.Static : MemberOptions.None, IlContext.None);
+            var memberOptions = propertyDeclarationSyntax.IsStatic() ? MemberOptions.Static : MemberOptions.None;
+            var mdc = new BodiedMemberDefinitionContext(propName, propDefVar, declaringTypeVariable, memberOptions, IlContext.None);
+            
             var exps = Context.ApiDefinitionsFactory.Property(Context, mdc, declaringTypeName, propertyParameters, propertyType);
             Context.Generate(exps);
             
