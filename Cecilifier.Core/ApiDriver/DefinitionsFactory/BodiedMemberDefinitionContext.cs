@@ -1,6 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 using Cecilifier.Core.AST;
+using Cecilifier.Core.Mappings;
 
 namespace Cecilifier.Core.ApiDriver;
 
@@ -18,5 +19,21 @@ public record struct BodiedMemberDefinitionContext(MemberDefinitionContext Membe
     public BodiedMemberDefinitionContext(string name, string definitionVariable, string? parentDefinitionVariable, MemberOptions options, IlContext ilContext) :
         this(new MemberDefinitionContext(MemberKind.None, name, definitionVariable, parentDefinitionVariable), options, ilContext)
     {
+    }
+}
+
+public record struct X(IVisitorContext Context, Mapping Mapping, int Offset = 0)
+{
+    public DependentLineInformationTracker TrackRelated(IVisitorContext context)
+    {
+        Debug.Assert(Mapping != null);
+        var mappingBlock = new MappingBlock
+        {
+            Begin = { Line = Context.CecilifiedLineNumber +Offset }
+        };
+            
+        Mapping.Cecilified.Related.Add(mappingBlock);
+
+        return new(Context, mappingBlock);
     }
 }

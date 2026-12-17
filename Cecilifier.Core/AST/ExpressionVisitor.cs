@@ -604,7 +604,6 @@ namespace Cecilifier.Core.AST
 
         public override void VisitArgument(ArgumentSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             // in the case the parent of the argument syntax is an array access
             // *CurrentLine* will represent the instruction that loaded the array
             // reference into the stack.

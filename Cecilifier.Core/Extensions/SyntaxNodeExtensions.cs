@@ -43,14 +43,15 @@ namespace Cecilifier.Core.Extensions
         /// <remarks>
         /// Any leading / trailing new lines are removed
         /// </remarks>
-        public static string HumanReadableSummary(this SyntaxNode node)
-        {
-            var nodeAsString = node.ToString();
-            var newLineIndex = nodeAsString.IndexOf('\n');
-            if (newLineIndex == -1)
-                return nodeAsString;
+        public static string HumanReadableSummary(this SyntaxNode node) => HumanReadableSummary(node.ToString());
 
-            return nodeAsString.Substring(0, newLineIndex) + "...";
+        public static string HumanReadableSummary(this string message)
+        {
+            var newLineIndex = message.IndexOf('\n');
+            if (newLineIndex == -1)
+                return message;
+
+            return message.Substring(0, newLineIndex) + "...";
         }
 
         public static string SourceDetails(this SyntaxNode node) => $"{node} ({node.SyntaxTree.GetMappedLineSpan(node.Span).Span})";
