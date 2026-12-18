@@ -81,6 +81,10 @@ public class PrimaryConstructorGenerator
         {
             context.WriteComment($"{propertyData.Name} getter");
             var getMethodVar = context.Naming.SyntheticVariable($"get{propertyData.Name}", ElementKind.Method);
+            
+            using var trackedLine = LineInformationTracker.Track(context, parameter);
+            trackedLine.AssociatedWith(getMethodVar);
+            
             // properties for primary ctor parameters cannot override base properties, so hasCovariantReturn = false and overridenMethod = null (none)
             var ilVar = context.ApiDriver.NewIlContext(context, $"get{propertyData.Name}", getMethodVar);
             using (propertyGenerator.AddGetterMethodDeclaration(in propertyData, getMethodVar, false, null, ilVar))
@@ -94,6 +98,9 @@ public class PrimaryConstructorGenerator
         {
             context.WriteComment($"{propertyData.Name} init");
             var setMethodVar = context.Naming.SyntheticVariable($"set{propertyData.Name}", ElementKind.Method);
+            using var trackedLine = LineInformationTracker.Track(context, parameter);
+            trackedLine.AssociatedWith(setMethodVar);
+            
             var ilContext = context.ApiDriver.NewIlContext(context, $"set{propertyData.Name}", setMethodVar);
             using (propertyGenerator.AddSetterMethodDeclaration(in propertyData, setMethodVar, true, $"set_{propertyData.Name}", null, ilContext))
             {

@@ -118,7 +118,9 @@ namespace Cecilifier.Core.AST
             SeparatedSyntaxList<ParameterSyntax> parameters,
             IList<TypeParameterSyntax> typeParameters = null)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
+            using var trackedLine = LineInformationTracker.Track(Context, node);
+            trackedLine.AssociatedWith(variableName); // Use the variable name as the association key
+            
             using (Context.DefinitionVariables.EnterLocalScope())
             {
                 typeParameters ??= Array.Empty<TypeParameterSyntax>();

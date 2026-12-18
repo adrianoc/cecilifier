@@ -1,4 +1,3 @@
-using Cecilifier.Core.Mappings;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Cecilifier.Core.AST;
@@ -24,7 +23,7 @@ internal class MemberDeclarationVisitor : SyntaxWalkerBase
 
     public override void VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
     {
-        using var _ = LineInformationTracker.Track(Context, node);
+        //using var _ = LineInformationTracker.Track(Context, node);
         new ConstructorDeclarationVisitor(Context).Visit(node);
     }
 

@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
 using Microsoft.CodeAnalysis;
@@ -37,7 +39,7 @@ namespace Cecilifier.Core.Mappings
 
         public void AssociatedWith(string associationKey)
         {
-            _current.AssociatedKey = associationKey;
+            _current.AssociateWith(associationKey);
         }
 
         public void Dispose()
@@ -62,7 +64,19 @@ namespace Cecilifier.Core.Mappings
         
         public static DependentLineInformationTracker TrackRelated(IVisitorContext context, string relatedKey)
         {
-            var parent = context.Mappings.Single(m => m.AssociatedKey == relatedKey);
+            var ret = TryTrackRelated(context, relatedKey);
+            if (!ret.IsValid)
+                throw new InvalidOperationException($"Related related key {relatedKey} not found.");
+
+            return ret;
+        }
+        
+        public static DependentLineInformationTracker TryTrackRelated(IVisitorContext context, string relatedKey)
+        {
+            var parent = context.Mappings.SingleOrDefault(m => m.IsAssociatedWith(relatedKey));
+            if (parent == null)
+                return DependentLineInformationTracker.NotFound;
+            
             var mappingBlock = new MappingBlock
             {
                 Begin = { Line = context.CecilifiedLineNumber }
