@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.Extensions;
 using Cecilifier.Core.Mappings;
@@ -35,7 +36,7 @@ namespace Cecilifier.Core.AST
          */
         public override void VisitEventDeclaration(EventDeclarationSyntax node)
         {
-            using var __ = LineInformationTracker.Track(Context, node);
+            using var _ = LineInformationTracker.Track(Context, node);
             var eventSymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull<ISymbol, IEventSymbol>();
 
             eventDeclaringTypeVar = Context.DefinitionVariables.GetLastOf(VariableMemberKind.Type);
@@ -44,14 +45,14 @@ namespace Cecilifier.Core.AST
             var eventAccessorsDefVarMapping = new Dictionary<string, string>();
             foreach (var acc in node.AccessorList.Accessors)
             {
-                using var _ = LineInformationTracker.Track(Context, acc);
+                using var trackedLine = LineInformationTracker.Track(Context, acc);
                 Context.WriteNewLine();
                 Context.WriteComment($"{node.Identifier.ValueText} {acc.Keyword} method.");
 
                 var methodVar = Context.Naming.SyntheticVariable(acc.Keyword.ValueText, ElementKind.Method);
                 var ilContext = Context.ApiDriver.NewIlContext(Context, acc.Keyword.ValueText, methodVar);
                 var body = Context.ApiDefinitionsFactory.MethodBody(Context, acc.Keyword.ValueText, ilContext, [], []);
-                var accessorMethodVar = AddAccessor(node, eventSymbol, in ilContext, methodVar, acc.Keyword.ValueText, body);
+                var accessorMethodVar = AddAccessor(node, eventSymbol, in ilContext, methodVar, acc.Keyword.ValueText, body, trackedLine.Mapping);
                 using (Context.DefinitionVariables.WithVariable(accessorMethodVar))
                 {
                     StatementVisitor.Visit(Context, ilContext, acc.Body);
@@ -79,7 +80,7 @@ namespace Cecilifier.Core.AST
             }
             */
 
-            using var _ = LineInformationTracker.Track(Context, node);
+            using var trackedLine = LineInformationTracker.Track(Context, node);
             Context.WriteNewLine();
             Context.WriteComment($"Event: {node.Declaration.Variables.First().Identifier.Text}");
 
@@ -93,14 +94,15 @@ namespace Cecilifier.Core.AST
                 : AddBackingField(node); // backing field will have same name as the event
 
             var eventType = ResolveType(node.Declaration.Type, ResolveTargetKind.TypeReference);
-            var addAccessorVar = AddAccessor(node, eventSymbol, "add", backingFieldVar, AddMethodBody);
-            var removeAccessorVar = AddAccessor(node, eventSymbol, "remove", backingFieldVar, RemoveMethodBody);
+            
+            var addAccessorVar = AddAccessor(node, eventSymbol, "add", backingFieldVar, AddMethodBody, trackedLine.Mapping);
+            var removeAccessorVar = AddAccessor(node, eventSymbol, "remove", backingFieldVar, RemoveMethodBody, trackedLine.Mapping);
 
             var evtDefVar = AddEventDefinition(node, eventSymbol, eventType, addAccessorVar, removeAccessorVar);
             HandleAttributesInMemberDeclaration(eventSymbol.Name, node.AttributeLists, evtDefVar, VariableMemberKind.None);
         }
 
-        private string AddAccessor(EventFieldDeclarationSyntax node, IEventSymbol eventSymbol, string accessorName, string backingFieldVar, Func<EventFieldDeclarationSyntax, IEventSymbol, string, string, string, IlContext, IEnumerable<string>> methodBodyFactory)
+        private string AddAccessor(EventFieldDeclarationSyntax node, IEventSymbol eventSymbol, string accessorName, string backingFieldVar, Func<EventFieldDeclarationSyntax, IEventSymbol, string, string, string, IlContext, IEnumerable<string>> methodBodyFactory, Mapping associatedMapping)
         {
             var methodVar = Context.Naming.SyntheticVariable(accessorName, ElementKind.Method);
             var isInterfaceDef = eventSymbol.ContainingType.TypeKind == TypeKind.Interface;
@@ -112,7 +114,7 @@ namespace Cecilifier.Core.AST
                 methodBodyExpressions = methodBodyFactory(node, eventSymbol, accessorName, methodVar, backingFieldVar, ilContext);
             }
 
-            AddAccessor(node, eventSymbol, in ilContext, methodVar, accessorName, methodBodyExpressions);
+            AddAccessor(node, eventSymbol, in ilContext, methodVar, accessorName, methodBodyExpressions, associatedMapping);
             if (!isInterfaceDef)
             {
                 CreateLocalVarsForEventRegistrationMethods(methodVar, accessorName, Context.TypeResolver.Resolve(eventSymbol.Type, ResolveTargetKind.LocalVariable));
@@ -121,8 +123,10 @@ namespace Cecilifier.Core.AST
             return methodVar;
         }
 
-        private MethodDefinitionVariable AddAccessor(MemberDeclarationSyntax node, IEventSymbol eventSymbol, in IlContext ilContext, string methodVar, string accessorName, IEnumerable<string> methodBodyExpressions)
+        private MethodDefinitionVariable AddAccessor(MemberDeclarationSyntax node, IEventSymbol eventSymbol, in IlContext ilContext, string methodVar, string accessorName, IEnumerable<string> methodBodyExpressions, Mapping relatedMapping)
         {
+            relatedMapping.AssociateWith(methodVar);            
+            
             var accessorModifiers = AccessModifiersForEventAccessors(node, eventSymbol.ContainingType);
             var methodName = $"{accessorName}_{eventSymbol.Name}";
             var methodExps = Context.ApiDefinitionsFactory.Method(

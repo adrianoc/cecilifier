@@ -60,8 +60,6 @@ namespace Cecilifier.Core.AST
 
             foreach (var field in variableDeclarationSyntax.Variables)
             {
-                using var _ = LineInformationTracker.Track(Context, field);
-                
                 var fieldSymbol = Context.SemanticModel.GetDeclaredSymbol(field).EnsureNotNull();
                 // skip field already processed due to forward references.
                 var fieldDeclarationVariable = Context.DefinitionVariables.GetVariable(field.Identifier.Text, VariableMemberKind.Field, declaringTypeSymbol.ToDisplayString());
@@ -69,6 +67,10 @@ namespace Cecilifier.Core.AST
                     continue;
 
                 var fieldVar = Context.Naming.FieldDeclaration(node);
+                
+                using var trackedFieldLine = LineInformationTracker.Track(Context, field);
+                trackedFieldLine.AssociatedWith(fieldVar);
+                
                 fieldDefVars.Add(fieldVar);
                 var constant = modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword)) && field.Initializer != null ? Context.SemanticModel.GetConstantValue(field.Initializer.Value) : null;
                 var exps = Context.ApiDefinitionsFactory.Field(

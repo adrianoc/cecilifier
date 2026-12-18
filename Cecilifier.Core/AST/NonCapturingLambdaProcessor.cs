@@ -43,7 +43,7 @@ namespace Cecilifier.Core.AST
 
         private static void InjectSyntheticMethodsFor(IVisitorContext context, string declaringTypeVarName, LambdaExpressionSyntax lambda)
         {
-            using var _ = LineInformationTracker.Track(context, lambda);
+            using var trackedLine = LineInformationTracker.Track(context, lambda);
 
             var returnType = context.SemanticModel.GetTypeInfo(lambda).ConvertedType;
             if (returnType is INamedTypeSymbol { IsGenericType: true } namedTypeSymbol)
@@ -64,6 +64,7 @@ namespace Cecilifier.Core.AST
 
             var syntheticMethodName = lambda.GetSyntheticMethodName();
             var methodVar = context.Naming.SyntheticVariable(syntheticMethodName, ElementKind.Method);
+            trackedLine.AssociatedWith(methodVar);
 
             context.WriteNewLine();
             context.WriteComment($"Synthetic method for lambda expression: {lambda.HumanReadableSummary()}  @ ({lambda.GetLocation().GetLineSpan().StartLinePosition.Line}, {lambda.GetLocation().GetLineSpan().StartLinePosition.Character})");

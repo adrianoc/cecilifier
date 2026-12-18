@@ -168,10 +168,10 @@ namespace Cecilifier.Core.AST
 
             void AddSetterMethod(IPropertySymbol property, AccessorDeclarationSyntax accessor)
             {
-                using var trackedLine = LineInformationTracker.Track(Context, accessor);
-                trackedLine.AssociatedWith($"set_{property.Name}");
-                
                 var setMethodVar = Context.Naming.SyntheticVariable("set", ElementKind.LocalVariable);
+                using var trackedLine = LineInformationTracker.Track(Context, accessor);
+                trackedLine.AssociatedWith(setMethodVar);
+                
                 var ilContext = propertySymbol.ContainingType.TypeKind == TypeKind.Interface 
                                                             ? null 
                                                             : Context.ApiDriver.NewIlContext(Context, "set", setMethodVar);
@@ -222,6 +222,9 @@ namespace Cecilifier.Core.AST
             void AddExpressionBodiedGetterMethod()
             {
                 var getMethodVar = Context.Naming.SyntheticVariable("get", ElementKind.Method);
+                using var trackedLine = LineInformationTracker.Track(Context, arrowExpression);
+                trackedLine.AssociatedWith(getMethodVar);
+                
                 using var getterMethodScope = AddGetterMethodGuts(getMethodVar, out var ilVar);
                 Debug.Assert(ilVar != null);
                 ProcessExpressionBodiedGetter(ilVar, arrowExpression);
@@ -229,10 +232,11 @@ namespace Cecilifier.Core.AST
 
             void AddGetterMethod(AccessorDeclarationSyntax accessor)
             {
-                using var trackedLine = LineInformationTracker.Track(Context, accessor);
-                trackedLine.AssociatedWith($"get_{propertyName}");
-                
                 var getMethodVar = Context.Naming.SyntheticVariable("get", ElementKind.Method);
+                
+                using var trackedLine = LineInformationTracker.Track(Context, accessor);
+                trackedLine.AssociatedWith(getMethodVar);
+                
                 using var getterMethodScope = AddGetterMethodGuts(getMethodVar, out var ilVar);
                 if (ilVar == null)
                     return;

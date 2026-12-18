@@ -279,7 +279,8 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             
             var methodSignatureVar = ctx.DefinitionVariables.GetMethodVariable(methodSymbol.AsMethodDefinitionVariable(VariableMemberKind.MethodSignature));
             Debug.Assert(methodSignatureVar.IsValid);
-            
+
+            using var _ = LineInformationTracker.TrackRelated(ctx, methodRecord.MethodVariable); 
             var methodDefVar = bodiedMemberDefinitionContext.IlContext!.AssociatedMethodVariable;
             var bodyOffset = methodSymbol.ContainingType.TypeKind == TypeKind.Interface || methodSymbol.IsExtern || methodSymbol.IsAbstract
                                             ? "-1" 
@@ -375,6 +376,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
             methodSignatureVar.ThrowIfVariableIsNotValid($"Method={declaringTypeName}.{definitionContext.Member.Name}");
             
             var methodDefVar = definitionContext.Member.DefinitionVariable;
+            using var _ = LineInformationTracker.TryTrackRelated(ctx, definitionContext.Member.DefinitionVariable);
             var firstParameterHandle = AddParametersMetadata(ctx, parameters.Select(p => p.Name));
 
             var methodBodyOffset = definitionContext.IlContext != null
@@ -511,6 +513,8 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         
         var toAdd = new FieldDefinitionRecord(fieldRecord =>
         {
+            using var _ = LineInformationTracker.TryTrackRelated(context, definitionContext.DefinitionVariable);
+            
             Buffer16<string> expsDef = new();
             byte expCountDef = 0;
 
@@ -634,13 +638,12 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                                 var getterMethodVariable = context.DefinitionVariables.GetMethodVariable(getterTbf);
                                 var setterMethodVariable = context.DefinitionVariables.GetMethodVariable(setterTbf);
 
-                                foreach (var accessor in new[] {(getterMethodVariable, "Getter", "get"), (setterMethodVariable, "Setter", "set") })
+                                foreach (var accessor in new[] {(getterMethodVariable, "Getter"), (setterMethodVariable, "Setter") })
                                 {
                                     if (!accessor.Item1.IsValid)
                                         continue;
 
-                                    // the 'key', i.e. `accessor_PropertyName` is registered in PropertyDeclarationVisitor.AddGetter/SetterMethod().
-                                    using var _ = LineInformationTracker.TrackRelated(context, $"{accessor.Item3}_{propertyName}"); 
+                                    using var _ = LineInformationTracker.TrackRelated(context, accessor.Item1.VariableName); 
                                     context.Generate($"""
                                                       // Associate method {accessor.Item1.MemberName} with property {propertyName}
                                                       metadata.AddMethodSemantics(

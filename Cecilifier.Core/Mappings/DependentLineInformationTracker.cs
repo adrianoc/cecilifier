@@ -10,7 +10,14 @@ public readonly ref struct DependentLineInformationTracker(IVisitorContext conte
 {
     public void Dispose()
     {
+        if (!IsValid)
+            return;
+        
         Debug.Assert(mappingBlock != null);
         mappingBlock.End.Line = context.CecilifiedLineNumber;
     }
+
+    public bool IsValid => context != null;
+
+    public static DependentLineInformationTracker NotFound => new();
 }
