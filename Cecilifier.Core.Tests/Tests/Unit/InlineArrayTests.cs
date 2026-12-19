@@ -29,7 +29,7 @@ public class InlineArrayTests : CecilifierUnitTestBase
     [TestCase("scoped System.Span<int> span; span = l;", TestName = "Local Variable assignment")]
     [TestCase("Consume(l);", TestName = "Local passed as argument")]
     [TestCase("Consume(p);", TestName = "Parameter passed as argument")]
-    [TestCase("var foo = new Foo(); Consume(foo.Buffer);", TestName = "Field passed as argument", IgnoreReason = "Issue #330")]
+    [TestCase("var foo = new Foo(); Consume(foo.Field);", TestName = "Field passed as argument")]
     public void Assigning_InlineArrayToSpan_EmitsPrivateImplementationDetailsType(string triggeringStatements)
     {
         var result = RunCecilifier($$"""
@@ -51,7 +51,7 @@ public class InlineArrayTests : CecilifierUnitTestBase
                                    
                                    class Foo
                                    {
-                                       public IntBuffer Buffer;
+                                       public IntBuffer Field;
                                    }
                                    """);
 
