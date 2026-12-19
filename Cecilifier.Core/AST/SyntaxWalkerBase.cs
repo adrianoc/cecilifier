@@ -390,10 +390,15 @@ namespace Cecilifier.Core.AST
             {
                 return;
             }
-
+            
             if (fieldSymbol.IsVolatile)
                 Context.ApiDriver.WriteCilInstruction(Context, ilVar, OpCodes.Volatile);
 
+            var fieldVariable = Context.DefinitionVariables.GetVariable(fieldSymbol.Name, VariableMemberKind.Field, fieldSymbol.ContainingType.Name);
+            // We cannot validate the fieldVariable here because fieldSymbol.Type may not be an 'InlineArray' in which case the variable is not expected to be defined. 
+            if (InlineArrayProcessor.HandleInlineArrayConversionToSpan(Context, ilVar, fieldSymbol.Type, node, OpCodes.Ldarga_S, fieldVariable.VariableName.AsToken()))
+                return;
+            
             var opCode = fieldSymbol.LoadOpCodeForFieldAccess();
             Context.ApiDriver.WriteCilInstruction(Context, ilVar, opCode, resolvedFieldVariable.AsToken());
             HandlePotentialDelegateInvocationOn(node, fieldSymbol.Type, ilVar);

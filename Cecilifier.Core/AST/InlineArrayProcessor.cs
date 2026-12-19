@@ -47,7 +47,13 @@ public class InlineArrayProcessor
         
         static bool IsNodeUsedAsSpanArgument(IVisitorContext context, SyntaxNode nodeToCheck)
         {
-            if (nodeToCheck.Parent is not ArgumentSyntax argumentSyntax)
+            var parent = nodeToCheck.Parent;
+            while (parent is MemberAccessExpressionSyntax p)
+            {
+                parent = p.Parent;
+            }
+            
+            if (parent is not ArgumentSyntax argumentSyntax)
                 return false;
            
             var argumentIndex = ((ArgumentListSyntax) argumentSyntax.Parent).Arguments.IndexOf(argumentSyntax);
