@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using Mono.Cecil;
-using Mono.Cecil.Rocks;
 using Mono.Collections.Generic;
 
 namespace Cecilifier.Runtime
@@ -220,12 +218,5 @@ namespace Cecilifier.Runtime
             
             return base.ImportScope(type);
         }
-    }
-
-    public struct ParamData
-    {
-        public string FullName { get; set; }
-        public bool IsTypeParameter { get; set; }
-        public bool IsArray { get; set; }
     }
 }

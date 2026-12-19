@@ -10,7 +10,7 @@ You can read more details about it in its [announcement blog](https://programing
 
 You can use it live in [this site](https://cecilifier.me/).
 
-Over time the idea of adding support for other libraries (mainly [System.Reflection.Metadata](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.metadata?view=net-9.0)) matured and as of Oct/2025 there is an [ongoing effort](https://github.com/adrianoc/cecilifier/tree/features/systemreflectionmetadata) to achieve that.
+Over time the idea of adding support for other libraries (mainly [System.Reflection.Metadata](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.metadata?view=net-9.0)) matured and as of Dez/2026 System.Reflection.Metadata support reached parity with Mono.Cecil support.
 
 Feel free to send comments, issues, PR, etc; I cannot promise I'll be responsive but I'll do my best.
 
@@ -69,24 +69,17 @@ Unsupported Features
 - Newer C# syntax (elvis operator, static import, to name some)
 - Much more :(
 
->[!WARNING]
->Support for `System.Reflection.Metadata` is considered **experimental** and many C# syntax may not work or generate invalid code (most of the time with mixed syntax for `Mono.Cecil`).
-
->[!IMPORTANT]
->Support for `Mono.Cecil` is much more mature than `System.Reflection.Metadata` simply because the former was the initial target of Cecilifier.
-
-
 How to use it
 ---
 
 - The easiest way is to [browse to its site](https://cecilifier.me/).
 - Another alternative is to build and run it locally (see bellow)
 
-Orthogonal to these options, after you Cecilifier some code you can create a project and debug the generated code to get more insight about how Mono.Cecil works.
+Orthogonal to these options, after you Cecilify some code you can create a project and debug the generated code to get more insight about how Mono.Cecil works.
 
 How To build
 ---
-In order to build it you need at least .Net Core SDK 5.0
+In order to build it you need at least .Net Core SDK 10.0
 
 - Pull the [git repo](https://github.com/adrianoc/cecilifier)
 - Open a console in the folder with the pulled source code
@@ -123,7 +116,7 @@ These resembles tradicional Unit tests, at least from performance characteristic
 	- Easier to debug/investigate issues.
 - Cons
 	- Sensitive to changes in the way code is generated leading to false positives when naming rules, formating, etc. changes.
-	- Sensitive to false positives due to, in general, not verifying all the generated code (which would be impratical)	- 
+	- Sensitive to false positives due to, in general, not verifying all the generated code (which would be impratical) 
 
 Integration Tests
 ---
