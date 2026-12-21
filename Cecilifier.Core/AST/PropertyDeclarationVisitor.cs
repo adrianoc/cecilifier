@@ -170,7 +170,7 @@ namespace Cecilifier.Core.AST
             {
                 var setMethodVar = Context.Naming.SyntheticVariable("set", ElementKind.LocalVariable);
                 using var trackedLine = LineInformationTracker.Track(Context, accessor);
-                trackedLine.AssociatedWith(setMethodVar);
+                trackedLine.AssociateWith(setMethodVar);
                 
                 var ilContext = propertySymbol.ContainingType.TypeKind == TypeKind.Interface 
                                                             ? null 
@@ -223,7 +223,7 @@ namespace Cecilifier.Core.AST
             {
                 var getMethodVar = Context.Naming.SyntheticVariable("get", ElementKind.Method);
                 using var trackedLine = LineInformationTracker.Track(Context, arrowExpression);
-                trackedLine.AssociatedWith(getMethodVar);
+                trackedLine.AssociateWith(getMethodVar);
                 
                 using var getterMethodScope = AddGetterMethodGuts(getMethodVar, out var ilVar);
                 Debug.Assert(ilVar != null);
@@ -235,7 +235,7 @@ namespace Cecilifier.Core.AST
                 var getMethodVar = Context.Naming.SyntheticVariable("get", ElementKind.Method);
                 
                 using var trackedLine = LineInformationTracker.Track(Context, accessor);
-                trackedLine.AssociatedWith(getMethodVar);
+                trackedLine.AssociateWith(getMethodVar);
                 
                 using var getterMethodScope = AddGetterMethodGuts(getMethodVar, out var ilVar);
                 if (ilVar == null)

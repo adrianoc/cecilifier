@@ -2,6 +2,7 @@ using System.Linq;
 using System.Reflection.Emit;
 using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Misc;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
@@ -17,11 +18,14 @@ namespace Cecilifier.Core.AST
         internal GlobalStatementHandler(IVisitorContext context, GlobalStatementSyntax firstGlobalStatement)
         {
             this.context = context;
+            typeVar = context.Naming.Type("topLevelStatements", ElementKind.Class);
+
+            _mapping = LineInformationTracker.BeginSourceElement(context, firstGlobalStatement.GetLocation().GetLineSpan());
+            _mapping.AssociateWith(typeVar);
 
             var hasReturnStatement = firstGlobalStatement.Parent!.DescendantNodes().Any(node => node.IsKind(SyntaxKind.ReturnStatement));
 
             var typeModifiers = CecilDefinitionsFactory.DefaultTypeAttributeFor(TypeKind.Class, false).AppendEnumFlag("TypeAttributes.NotPublic | TypeAttributes.AutoLayout");
-            typeVar = context.Naming.Type("topLevelStatements", ElementKind.Class);
             var typeExps = context.ApiDefinitionsFactory.Type(
                                                         context,
                                                         new MemberDefinitionContext(MemberKind.Class, "Program", typeVar, null /*Top level type has no outer type.*/) { Kind = MemberKind.Class },
@@ -92,6 +96,7 @@ namespace Cecilifier.Core.AST
             context.WriteNewLine();
             
             context.OnFinishedTypeDeclaration(null);
+            LineInformationTracker.EndSourceElement(context, _mapping);
             return true;
 
             bool IsLastGlobalStatement(CompilationUnitSyntax compilation, int index)
@@ -106,5 +111,6 @@ namespace Cecilifier.Core.AST
         private readonly string methodVar;
         private readonly string typeVar;
         private readonly IVisitorContext context;
+        private readonly Mapping _mapping;
     }
 }

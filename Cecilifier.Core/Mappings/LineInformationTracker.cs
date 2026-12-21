@@ -1,7 +1,5 @@
 using System;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
 using Microsoft.CodeAnalysis;
@@ -26,25 +24,43 @@ namespace Cecilifier.Core.Mappings
         {
             _context = context;
             _sourceLocation = sourceLocation;
-            _current = new Mapping();
             _offset  = offset;
 #if DEBUG
             _debugAid = debugAid;
-#endif        
-
-            BeginSourceElement();
+#endif
+            _current = BeginSourceElement(_context, _sourceLocation.GetLineSpan(), _offset,  _debugAid);
         }
         
         public Mapping Mapping => _current;
 
-        public void AssociatedWith(string associationKey)
+        /// <summary>
+        ///  Associates the current <see cref="LineInformationTracker"/> with a specified key. 
+        /// </summary>
+        /// <param name="associationKey">
+        /// Key to be used in a future call to <see cref="TrackRelated"/> or <see cref="TrackRelated"/>.
+        /// A good candidate is to use the `name of the variable` used to store the value that represents the entity (type definition, method definition, parameter, etc)
+        /// covered by the lines tracked by <see cref="_current"/>.
+        /// </param>
+        /// <remarks>
+        /// Use this method when a syntax element (node / token) may generate multiple, non-contiguous blocks of code. 
+        /// </remarks>
+        public void AssociateWith(string associationKey)
         {
             _current.AssociateWith(associationKey);
+        }
+        
+        public static void AssociateWith(IVisitorContext context, string existingAssociationKey, string associationKey)
+        {
+            var existing = context.Mappings.SingleOrDefault(m => m.IsAssociatedWith(existingAssociationKey));
+            if (existing == null)
+                return;
+            
+            existing.AssociateWith(associationKey);
         }
 
         public void Dispose()
         {
-            EndSourceElement();
+            EndSourceElement(_context, _current, _offset);
         }
 
         public void Discard()
@@ -86,27 +102,33 @@ namespace Cecilifier.Core.Mappings
 
             return new(context, mappingBlock);
         }
-
-        private void BeginSourceElement()
+        
+        internal static Mapping BeginSourceElement(IVisitorContext context, FileLinePositionSpan linePositionSpan, int offset = 0, string debugAid = null)
         {
-            var sourceStart = _sourceLocation.GetLineSpan();
+            var sourceStart = linePositionSpan;
 
-            _current.Source.Begin.Line = sourceStart.StartLinePosition.Line + 1;
-            _current.Source.Begin.Column = sourceStart.StartLinePosition.Character + 1;
-            _current.Source.End.Line = sourceStart.EndLinePosition.Line + 1;
-            _current.Source.End.Column = sourceStart.EndLinePosition.Character + 1;
+            var mapping = new Mapping();
+            
+            mapping.Source.Begin.Line = sourceStart.StartLinePosition.Line + 1;
+            mapping.Source.Begin.Column = sourceStart.StartLinePosition.Character + 1;
+            mapping.Source.End.Line = sourceStart.EndLinePosition.Line + 1;
+            mapping.Source.End.Column = sourceStart.EndLinePosition.Character + 1;
             
 #if DEBUG
-            _current.DebugAid = _debugAid;
+            mapping.DebugAid = debugAid;
 #endif            
-            _current.Cecilified.Begin.Line = _context.CecilifiedLineNumber + _offset;
-            _context.Mappings.Add(_current);
-        }
+            mapping.Cecilified.Begin.Line = context.CecilifiedLineNumber + offset;
+            context.Mappings.Add(mapping);
 
-        private void EndSourceElement()
+            return mapping;
+        }
+        
+        internal static void EndSourceElement(IVisitorContext context, Mapping mapping, int offset = 0)
         {
-            if (_current != null)
-                _current.Cecilified.End.Line = _context.CecilifiedLineNumber +  _offset;
+            if (mapping == null)
+                return;
+            
+            mapping.Cecilified.End.Line = context.CecilifiedLineNumber +  offset;
         }
 
         private static string GetDebugAid<T>(T token)

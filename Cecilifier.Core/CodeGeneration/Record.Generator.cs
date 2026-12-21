@@ -739,7 +739,7 @@ internal partial class RecordGenerator
         _equalityContractGetMethodVar = context.Naming.SyntheticVariable("EqualityContract_get", ElementKind.Method);
 
         using var trackedLine = LineInformationTracker.Track(context, record);
-        trackedLine.AssociatedWith(_equalityContractGetMethodVar);
+        trackedLine.AssociateWith(_equalityContractGetMethodVar);
         
         var ilContext = context.ApiDriver.NewIlContext(context, "EqualityContract_get", _equalityContractGetMethodVar);
         var definitionContext = new BodiedMemberDefinitionContext(propertyName, propertyData.Variable, recordTypeDefinitionVariable, MemberOptions.None, ilContext);

@@ -22,8 +22,10 @@ namespace Cecilifier.Core.AST
 
         public override void VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var definitionVar = Context.Naming.Type(node);
+            using var interfaceDeclarationLineTracker = LineInformationTracker.Track(Context, node);
+            interfaceDeclarationLineTracker.AssociateWith(definitionVar);
+
             var interfaceSymbol = Context.SemanticModel.GetDeclaredSymbol(node);
             using (Context.DefinitionVariables.WithCurrent(interfaceSymbol.ContainingSymbol.ToDisplayString(), interfaceSymbol.OriginalDefinition.ToDisplayString(), VariableMemberKind.Type, definitionVar))
             {
@@ -36,8 +38,11 @@ namespace Cecilifier.Core.AST
 
         public override void VisitClassDeclaration(ClassDeclarationSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var definitionVar = Context.Naming.Type(node);
+            
+            using var classDeclarationLineTracker = LineInformationTracker.Track(Context, node);
+            classDeclarationLineTracker.AssociateWith(definitionVar);
+            
             var classSymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull();
             var found = Context.DefinitionVariables.GetVariable(classSymbol.OriginalDefinition.ToDisplayString(), VariableMemberKind.Type, classSymbol.ContainingType?.OriginalDefinition.ToDisplayString());
             if (found.IsValid && found.IsForwarded)
@@ -52,8 +57,11 @@ namespace Cecilifier.Core.AST
 
         public override void VisitStructDeclaration(StructDeclarationSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var definitionVar = Context.Naming.Type(node);
+            
+            using var structDeclarationLineTracker = LineInformationTracker.Track(Context, node);
+            structDeclarationLineTracker.AssociateWith(definitionVar);
+            
             var structSymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull();
             using (Context.DefinitionVariables.WithCurrent(structSymbol.ContainingSymbol.OriginalDefinition.ToDisplayString(), structSymbol.OriginalDefinition.ToDisplayString(), VariableMemberKind.Type, definitionVar))
             {
@@ -65,8 +73,10 @@ namespace Cecilifier.Core.AST
 
         public override void VisitRecordDeclaration(RecordDeclarationSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var definitionVar = Context.Naming.Type(node);
+            using var recordDeclarationLineTracker = LineInformationTracker.Track(Context, node);
+            recordDeclarationLineTracker.AssociateWith(definitionVar);
+                        
             var recordSymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull();
             using var variable = Context.DefinitionVariables.WithCurrent(recordSymbol.ContainingSymbol.ToDisplayString(), recordSymbol.OriginalDefinition.ToDisplayString(), VariableMemberKind.Type, definitionVar);
             ProcessTypeDeclaration(node, definitionVar);
@@ -79,7 +89,6 @@ namespace Cecilifier.Core.AST
 
         public override void VisitEnumDeclaration(EnumDeclarationSyntax node)
         {
-            using var _ = LineInformationTracker.Track(Context, node);
             var enumSymbol = Context.SemanticModel.GetDeclaredSymbol(node).EnsureNotNull<ISymbol, INamedTypeSymbol>($"Something really bad happened. Roslyn failed to resolve the symbol for the enum {node.Identifier.Text}");
             node.Accept(new EnumDeclarationVisitor(Context, enumSymbol));
             Context.OnFinishedTypeDeclaration(enumSymbol);

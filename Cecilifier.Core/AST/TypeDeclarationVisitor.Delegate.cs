@@ -17,11 +17,12 @@ internal partial class TypeDeclarationVisitor
 {
     public override void VisitDelegateDeclaration(DelegateDeclarationSyntax node)
     {
-        using var trackedLine = LineInformationTracker.Track(Context, node);
+        var typeVar = Context.Naming.Delegate(node);
+        using var delegateDeclarationLineTracker = LineInformationTracker.Track(Context, node);
+        delegateDeclarationLineTracker.AssociateWith(typeVar);
         Context.WriteNewLine();
         Context.WriteComment($"Delegate: {node.Identifier.Text}");
         
-        var typeVar = Context.Naming.Delegate(node);
         var delegateSymbol = ModelExtensions.GetDeclaredSymbol(Context.SemanticModel, node).EnsureNotNull<ISymbol, INamedTypeSymbol>();
         var accessibility = TypeModifiersToCecil(delegateSymbol, node.Modifiers);
 
@@ -45,7 +46,7 @@ internal partial class TypeDeclarationVisitor
         using (Context.DefinitionVariables.WithCurrent(delegateSymbol.ContainingSymbol?.OriginalDefinition.ToDisplayString() ?? string.Empty, delegateSymbol.OriginalDefinition.ToDisplayString(), VariableMemberKind.Type, typeVar))
         {
             var ctorLocalVar = Context.Naming.Delegate(node);
-            trackedLine.AssociatedWith(ctorLocalVar);
+            delegateDeclarationLineTracker.AssociateWith(ctorLocalVar);
 
             // Delegate ctor
             var parameters = new ParameterSpec[]
@@ -64,7 +65,7 @@ internal partial class TypeDeclarationVisitor
             var invokeMethodVar = Context.Naming.SyntheticVariable("Invoke", ElementKind.Method);
             var invokeParameters = node.ParameterList.Parameters.Select(p => p.ToParameterSpec(Context, invokeMethodVar)).ToArray();
             // Invoke() method
-            trackedLine.AssociatedWith(invokeMethodVar);
+            delegateDeclarationLineTracker.AssociateWith(invokeMethodVar);
             AddDelegateMethod(
                 node.Identifier.Text,
                 typeVar,
@@ -83,7 +84,7 @@ internal partial class TypeDeclarationVisitor
             ];
 
             var asyncResultTypeSymbol = Context.RoslynTypeSystem.ForType<IAsyncResult>();
-            trackedLine.AssociatedWith(beginInvokeMethodVar);
+            delegateDeclarationLineTracker.AssociateWith(beginInvokeMethodVar);
             AddDelegateMethod(
                     node.Identifier.Text,
                     typeVar,
@@ -94,7 +95,7 @@ internal partial class TypeDeclarationVisitor
 
             // EndInvoke() method
             var endInvokeMethodVar = Context.Naming.SyntheticVariable("EndInvoke", ElementKind.Method);
-            trackedLine.AssociatedWith(endInvokeMethodVar);
+            delegateDeclarationLineTracker.AssociateWith(endInvokeMethodVar);
             var endInvokeExps = Context.ApiDefinitionsFactory.Method(
                                                                         Context,
                                                                         new BodiedMemberDefinitionContext("EndInvoke", endInvokeMethodVar, typeVar, MemberOptions.IsRuntime, null),

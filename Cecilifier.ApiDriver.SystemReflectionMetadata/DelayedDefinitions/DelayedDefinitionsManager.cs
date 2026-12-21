@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.AST;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.TypeSystem;
 using Cecilifier.Core.Variables;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -145,6 +146,7 @@ public class DelayedDefinitionsManager
         context.WriteComment("Type parameters sorted by owner (coded index)");
         foreach (var typeParameter in _typeParameters)
         {
+            using var _ = LineInformationTracker.TryTrackRelated(context, typeParameter.EntityDefinitionVariable);
             if (typeParameter.TypeParameterSyntaxes.Count > 0)
             {
                 SRMUtils.AddTypeParameters(context, typeParameter.TypeParameterSyntaxes, typeParameter.EntityDefinitionVariable);

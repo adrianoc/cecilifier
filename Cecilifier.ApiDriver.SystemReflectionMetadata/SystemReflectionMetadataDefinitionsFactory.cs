@@ -67,8 +67,10 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
                 var fieldHandle = field.DefinitionFunction(field);
                 firstFieldHandle ??= fieldHandle;
             }
-            
+
             typeRecord.TypeDefinitionVariable = ctx.Naming.Type(definitionContext.Identifier, ToTypeElementKind(definitionContext.Kind));
+            LineInformationTracker.AssociateWith(ctx, typeRecord.TypeReferenceVariable, typeRecord.TypeDefinitionVariable);
+            
             ctx.Generate($"""
                                     var {typeRecord.TypeDefinitionVariable} = metadata.AddTypeDefinition(
                                                                   {attrs},
@@ -338,7 +340,7 @@ internal class SystemReflectionMetadataDefinitionsFactory : DefinitionsFactoryBa
         // Some parts of the code assumes that once this method returns the variable specified in 'definitionContext.Member.DefinitionVariable`
         // have been defined.
         // Since in SRM the definition of that variable will be postponed to the end of the processing (see 'DelayedDefinitionManager') when this
-        // method returns a variable to store a 'method reference' have been registered instead so we check if that 'method reference' has already
+        // method returns, a variable to store a 'method reference' have been registered instead so we check if that 'method reference' has already
         // been registered and do not schedule another registration/processing for the method.
         methodDefinitionVariable = ((SystemReflectionMetadataMemberResolver) context.MemberResolver).LookupRegisteredMethod(declaringTypeName, definitionContext.Member.Name, parameters, typeParameters.AsReadOnly());
         if (methodDefinitionVariable.IsValid)
