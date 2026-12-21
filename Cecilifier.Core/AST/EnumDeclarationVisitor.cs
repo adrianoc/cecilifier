@@ -24,12 +24,15 @@ namespace Cecilifier.Core.AST
 
         public override void VisitEnumDeclaration(EnumDeclarationSyntax node)
         {
+            var enumTypeVariable = Context.Naming.Type(node);
+            using var enumDeclarationLineInformationTracker = LineInformationTracker.Track(Context, node);
+            enumDeclarationLineInformationTracker.AssociateWith(enumTypeVariable);
+                
             Context.WriteComment($"Enum: {node.Identifier}");
             _memberCollector = new EnumMemberValueCollector();
             node.Accept(_memberCollector);
 
             var outerTypeVariable = Context.DefinitionVariables.GetVariable(_enumSymbol.ContainingType?.ToDisplayString(), VariableMemberKind.Type, _enumSymbol.ContainingType?.ContainingSymbol.ToDisplayString());
-            var enumTypeVariable = Context.Naming.Type(node);
             var typeDef = Context.ApiDefinitionsFactory.Type(
                                                         Context,
                                                         new MemberDefinitionContext(MemberKind.Enum, _enumSymbol.Name, enumTypeVariable, outerTypeVariable.IsValid ? outerTypeVariable.VariableName : null) { Kind = MemberKind.Enum },

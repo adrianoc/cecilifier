@@ -69,7 +69,7 @@ namespace Cecilifier.Core.AST
                 var fieldVar = Context.Naming.FieldDeclaration(node);
                 
                 using var trackedFieldLine = LineInformationTracker.Track(Context, field);
-                trackedFieldLine.AssociatedWith(fieldVar);
+                trackedFieldLine.AssociateWith(fieldVar);
                 
                 fieldDefVars.Add(fieldVar);
                 var constant = modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword)) && field.Initializer != null ? Context.SemanticModel.GetConstantValue(field.Initializer.Value) : null;

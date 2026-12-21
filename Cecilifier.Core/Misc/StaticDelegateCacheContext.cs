@@ -2,6 +2,7 @@ using System;
 using Cecilifier.Core.ApiDriver;
 using Cecilifier.Core.AST;
 using Cecilifier.Core.Extensions;
+using Cecilifier.Core.Mappings;
 using Cecilifier.Core.Naming;
 using Cecilifier.Core.TypeSystem;
 using Cecilifier.Core.Variables;
@@ -9,7 +10,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Cecilifier.Core.Misc;
 
-public struct StaticDelegateCacheContext
+public struct StaticDelegateCacheContext(SyntaxNode relatedNode)
 {
     public string CacheBackingField;
     public IMethodSymbol Method;
@@ -77,7 +78,10 @@ public struct StaticDelegateCacheContext
 
     private DefinitionVariable EmitCacheType(string cacheTypeName)
     {
-        var cachedTypeVar = context.Naming.Type("", ElementKind.Class);
+        var cachedTypeVar = context.Naming.Type("staticMethodToDelegateCache", ElementKind.Class);
+        using var trackedCacheTypeLineTracker = LineInformationTracker.Track(context, relatedNode);
+        trackedCacheTypeLineTracker.AssociateWith( cachedTypeVar);
+            
         var outerTypeVariable = context.DefinitionVariables.GetVariable(Method.ContainingType.ToDisplayString(), VariableMemberKind.Type, Method.ContainingType.ContainingSymbol.ToDisplayString());
 
         var attrs = Constants.Cecil.StaticClassAttributes.AppendEnumFlag("TypeAttributes.NestedPrivate");

@@ -64,7 +64,7 @@ namespace Cecilifier.Core.AST
 
             var syntheticMethodName = lambda.GetSyntheticMethodName();
             var methodVar = context.Naming.SyntheticVariable(syntheticMethodName, ElementKind.Method);
-            trackedLine.AssociatedWith(methodVar);
+            trackedLine.AssociateWith(methodVar);
 
             context.WriteNewLine();
             context.WriteComment($"Synthetic method for lambda expression: {lambda.HumanReadableSummary()}  @ ({lambda.GetLocation().GetLineSpan().StartLinePosition.Line}, {lambda.GetLocation().GetLineSpan().StartLinePosition.Character})");

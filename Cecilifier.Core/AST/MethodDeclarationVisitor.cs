@@ -119,7 +119,7 @@ namespace Cecilifier.Core.AST
             IList<TypeParameterSyntax> typeParameters = null)
         {
             using var trackedLine = LineInformationTracker.Track(Context, node);
-            trackedLine.AssociatedWith(variableName); // Use the variable name as the association key
+            trackedLine.AssociateWith(variableName); // Use the variable name as the association key
             
             using (Context.DefinitionVariables.EnterLocalScope())
             {
