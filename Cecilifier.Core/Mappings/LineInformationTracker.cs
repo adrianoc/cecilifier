@@ -27,8 +27,10 @@ namespace Cecilifier.Core.Mappings
             _offset  = offset;
 #if DEBUG
             _debugAid = debugAid;
-#endif
             _current = BeginSourceElement(_context, _sourceLocation.GetLineSpan(), _offset,  _debugAid);
+#else            
+            _current = BeginSourceElement(_context, _sourceLocation.GetLineSpan(), _offset);
+#endif
         }
         
         public Mapping Mapping => _current;
